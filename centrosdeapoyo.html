@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centros de apoyo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      min-height: 100vh;
+      background: #fff1f6;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #4a3f5c;
+    }
+
+    aside {
+      width: 260px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 2px solid #e3d3ee;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quien {
+      font-size: .85rem;
+      margin: 0 0 12px 10px;
+      color: #5a4a78;
+    }
+
+    aside a {
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #4a3f5c;
+      text-decoration: none;
+    }
+
+    aside a:hover {
+      background: #f5eefb;
+    }
+
+    aside a.activo {
+      background: #e6d9f2;
+      font-weight: 700;
+    }
+
+    main {
+      flex: 1;
+      padding: 32px 40px;
+      min-width: 0;
+      max-width: 1200px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      color: #5a4a78;
+      font-size: 2rem;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      color: #2b2f8f;
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      color: #5a4a78;
+      font-size: 1.1rem;
+    }
+
+    p {
+      line-height: 1.55;
+    }
+
+    .rosa { background: #fde0e2; }
+    .azul { background: #dbeaf8; }
+    .lav  { background: #e6d9f2; }
+    .dur  { background: #fcebd6; }
+
+    .intro {
+      background: #fff;
+      border: 2px solid #e3d3ee;
+      border-radius: 22px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+
+    .intro p {
+      margin: 0;
+    }
+
+    .urgente {
+      background: #fcebd6;
+      border: 2px solid #f0d9b8;
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 26px;
+    }
+
+    .urgente h3 {
+      margin: 0 0 8px;
+    }
+
+    .urgente p {
+      margin: 0;
+    }
+
+    .recursos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .recurso {
+      border: 2px solid #e3d3ee;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .recurso h3 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      background: #fff;
+      border-radius: 16px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .logo img {
+      max-width: 100%;
+      max-height: 130px;
+      object-fit: contain;
+    }
+
+    .foto-lugar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover !important;
+      border-radius: 10px;
+    }
+
+    .recurso p {
+      margin: 0 0 14px;
+      font-size: .95rem;
+    }
+
+    .recurso .btn {
+      margin-top: auto;
+      align-self: flex-start;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: #c9b6ea;
+      color: #3b2f57;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #bba6e2;
+    }
+
+    .tel {
+      margin-top: auto;
+      align-self: flex-start;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #e3d3ee;
+      color: #3b2f57;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+    }
+
+    .tel:hover {
+      background: #fffafd;
+      border-color: #bba6e2;
+    }
+
+    .recurso.ori {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+    }
+
+    .ori-texto {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .recurso.ori h3 {
+      margin-bottom: 6px;
+    }
+
+    .recurso.ori p {
+      margin: 0 0 12px;
+    }
+
+    .recurso.ori .logo {
+      max-width: 260px;
+      margin-top: 12px;
+    }
+
+    .recurso.ori .tel {
+      margin-top: 0;
+      align-self: center;
+    }
+
+    .nota {
+      font-size: .82rem;
+      color: #655b70;
+      margin-top: 10px !important;
+    }
+
+    a:focus-visible {
+      outline: 3px solid #9b8bd4;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        flex-direction: column;
+      }
+
+      aside {
+        width: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: 0;
+        border-bottom: 2px solid #e3d3ee;
+      }
+
+      .quien {
+        width: 100%;
+        margin: 0;
+      }
+
+      main {
+        padding: 22px 16px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>🏥 Centros de apoyo</h1>
+    <h2>Orientación y atención en Villa Victoria, Estado de México</h2>
+
+<section class="intro">
+  <p>
+    Aquí encontrarás opciones para solicitar información, orientación
+    y atención relacionada con la salud sexual y reproductiva, el
+    embarazo adolescente y el apoyo a las familias. Antes de acudir,
+    verifica la ubicación y los horarios de atención.
+  </p>
+</section>
+
+<section class="urgente" aria-labelledby="tituloUrgente">
+  <h3 id="tituloUrgente">Si estás en peligro</h3>
+  <p>
+    Si tú o alguien más está en peligro inmediato, llama al
+    <strong>911</strong> o acude al servicio de urgencias más cercano.
+    Si puedes, pide ayuda a una persona adulta de confianza.
+  </p>
+</section>
+
+<div class="recursos">
+
+  <!-- ORIENTADORA ESCOLAR -->
+  <article class="recurso lav ori">
+    <div class="ori-texto">
+      <h3>💜 Orientadora · Nuestra escuela</h3>
+
+      <p>
+        Si necesitas información, orientación o apoyo relacionado
+        con el embarazo adolescente, la salud sexual o una situación
+        personal, puedes acudir con la orientadora de nuestra escuela.
+        Ella puede escucharte, orientarte y ayudarte a identificar
+        opciones de apoyo.
+      </p>
+
+      <p>
+        No tienes que resolver tus dudas por tu cuenta: puedes acercarte
+        a ella para pedir ayuda y conocer los servicios disponibles.
+      </p>
+    </div>
+
+    <a
+      class="tel"
+      href="tel:7291398576"
+      aria-label="Llamar a la orientadora escolar"
+    >
+      📞 729 139 8576
+    </a>
+  </article>
+
+  <!-- HOSPITAL MUNICIPAL -->
+  <article class="recurso rosa">
+    <h3>Hospital Municipal Guadalupe Victoria Bicentenario</h3>
+
+    <div class="logo">
+      <img
+        class="foto-lugar"
+        src="https://lh3.googleusercontent.com/grass-cs/AABkmLe66OMTXl6kpAUi_GFAV0RzJqnn2CasbYtypxAky34wTTi9Dc41cJqN8YU010BlHPC0pIbrO42nxjfp9cMt7ouuxwf4c6uogYISUcEsNSho5NKrZljFuzqu2kuJTja6xQfiYWvu=w408-h306-k-no"
+        alt="Imagen de referencia del hospital municipal"
+      >
+    </div>
+
+    <p>
+      Consulta si ofrece atención médica, orientación prenatal y
+      servicios relacionados con la salud reproductiva. Confirma
+      directamente los servicios disponibles antes de acudir.
+    </p>
+
+    <a
+      class="btn"
+      href="https://www.google.com/maps/search/?api=1&query=Hospital+Municipal+Guadalupe+Victoria+Bicentenario+Villa+Victoria+Estado+de+Mexico"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      📍 Buscar ubicación
+    </a>
+
+    <p class="nota">
+      Confirma el nombre, la ubicación y los servicios del establecimiento.
+    </p>
+  </article>
+
+  <!-- DIF MUNICIPAL -->
+  <article class="recurso lav">
+    <h3>DIF Municipal de Villa Victoria</h3>
+
+    <div class="logo">
+      <img
+        class="foto-lugar"
+        src="https://lh3.googleusercontent.com/grass-cs/AABkmLfldLaItpVI1lSPCwpN0M7BJ-cxXXX8LHOjTJaNQ77x4Y2lthRYgYYYiMgNyLIZT68GaIw_3wDg05RjBSpRtUFPQTaj283HUg3i9ROQN3mS6xwOijiklXaZXpnoBoOPKEe97Mg3=w519-h240-k-no"
+        alt="Imagen de referencia del DIF Municipal"
+      >
+    </div>
+
+    <p>
+      Puedes solicitar información sobre programas de apoyo familiar
+      y atención social. Pregunta si cuentan con orientación psicológica
+      o programas para adolescentes embarazadas.
+    </p>
+
+    <a
+      class="btn"
+      href="https://www.google.com/maps/search/?api=1&query=DIF+Municipal+Villa+Victoria+Estado+de+Mexico"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      📍 Buscar ubicación
+    </a>
+
+    <p class="nota">
+      Verifica los servicios y horarios antes de acudir.
+    </p>
+  </article>
+
+  <!-- AYUNTAMIENTO -->
+  <article class="recurso azul">
+    <h3>Ayuntamiento de Villa Victoria</h3>
+
+    <div class="logo">
+      <img
+        class="foto-lugar"
+        src="https://lh3.googleusercontent.com/grass-cs/AABkmLfoYUWbWl2ir--_Nu-Oe9eKtDXj9lXbHDcImuIaSJJHqmd30QpJobPPoEseMhoNTi32Cc_lYRtiHYfgz0AXHow2fJ91bUCX5BXP8n9gztUVPA6bQOFAJ1d95-y8aAl4O6lo-ahwbNasnd4=w426-h240-k-no"
+        alt="Imagen de referencia del Ayuntamiento"
+      >
+    </div>
+
+    <p>
+      Puedes pedir información sobre las áreas municipales de atención
+      a las mujeres, programas sociales y servicios de apoyo disponibles
+      para adolescentes y sus familias.
+    </p>
+
+    <a
+      class="btn"
+      href="https://villavictoria.edomex.gob.mx/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      🌐 Sitio oficial
+    </a>
+
+    <a
+      class="btn"
+      style="margin-top:10px"
+      href="https://www.google.com/maps/search/?api=1&query=Ayuntamiento+Villa+Victoria+Estado+de+Mexico"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      📍 Ver ubicación
+    </a>
+  </article>
+
+  <!-- CENTROS DE SALUD -->
+  <article class="recurso dur">
+    <h3>Centros de salud de Villa Victoria</h3>
+
+    <div class="logo">
+      <img
+        class="foto-lugar"
+        src="https://lh3.googleusercontent.com/grass-proxy/AIM7gW3hhJWzLHqVY-Snt_42iA4LjoNPBiFB9YEzjha7mQIU6FmohjEJIkK3xffuZ9Nvp5m0S8dPp0ubkdyzdGxwpXm-CusI4-K2cE1yu70BzJplweLrIDuVA7u84pfHgKExPb5tWqU8b7koHsA10PN5HkKFQysLrjfPPmWfwP8mY44IDXXozAqBUKSHP0VSRdbNTYpKgowqng=w408-h726-k-no"
+        alt="Imagen de referencia de un centro de salud"
+      >
+    </div>
+
+    <p>
+      Pregunta en los centros de salud públicos si ofrecen planificación
+      familiar, información sobre anticonceptivos, control prenatal
+      y servicios amigables para adolescentes.
+    </p>
+
+    <a
+      class="btn"
+      href="https://www.google.com/maps/search/?api=1&query=Centro+de+Salud+Villa+Victoria+Estado+de+Mexico"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      📍 Buscar centros de salud
+    </a>
+
+    <p class="nota">
+      Verifica qué centro está abierto y qué servicios proporciona.
+    </p>
+  </article>
+
+  <!-- IMSS -->
+ <!-- IMSS VILLA VICTORIA -->
+
+<article class="recurso rosa">
+  <h3>IMSS · UMF 243 Villa Victoria</h3>
+
+  <div class="logo">
+    <img
+      src="https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=crUhw9rGVCoKXwVnZhzFRw&cb_client=search.gws-prod.grass&w=408&h=240&yaw=98.179214&pitch=0&thumbfov=100"
+      alt="Logotipo oficial del IMSS"
+      onerror="this.style.display='none'"
+    >
+  </div>
+
+  <p>
+    La Unidad de Medicina Familiar No. 243 se encuentra en Villa Victoria,
+    Estado de México. Puedes consultar con el personal sobre los servicios
+    de salud disponibles y la orientación relacionada con la salud sexual
+    y reproductiva.
+  </p>
+
+  <p>
+    <strong>Dirección:</strong> Avenida Vialidad Lázaro Cárdenas s/n,
+    barrio de Jesús María, C. P. 50960, Villa Victoria, Estado de México.
+  </p>
+
+<a
+class="btn"
+href="https://www.google.com/maps/search/?api=1&query=UMF+243+IMSS+Villa+Victoria+Estado+de+Mexico"
+target="_blank"
+rel="noopener noreferrer"
+
+>
+
+📍 Ver ubicación
+
+
+  </a>
+
+<a
+class="btn"
+style="margin-top:10px"
+href="https://www.imss.gob.mx/directorio/"
+target="_blank"
+rel="noopener noreferrer"
+
+>
+
+
+🌐 Directorio oficial del IMSS
+
+
+  </a>
+</article>
+
+
+  <!-- SERVICIOS AMIGABLES -->
+  <article class="recurso azul">
+    <h3>Servicios Amigables para Adolescentes</h3>
+
+    <div class="logo">
+      <img
+        class="foto-lugar"
+        src="https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=ePb8oCoWjazRlS6JHrcwlA&cb_client=search.gws-prod.grass&w=408&h=240&yaw=349.88788&pitch=0&thumbfov=100"
+        alt="Imagen de referencia de servicios de salud para adolescentes"
+      >
+    </div>
+
+    <p>
+      Estos servicios de salud ofrecen orientación sobre sexualidad,
+      prevención del embarazo, anticonceptivos y salud reproductiva.
+      Consulta cuáles están disponibles en tu municipio.
+    </p>
+
+    <a
+      class="btn"
+      href="https://www.google.com/maps/search/?api=1&query=Servicios+Amigables+para+Adolescentes+Villa+Victoria+Estado+de+Mexico"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      📍 Buscar servicio cercano
+    </a>
+
+    <p class="nota">
+      Confirma con la unidad de salud que el servicio esté disponible
+      en esa ubicación.
+    </p>
+  </article>
+
+</div>
+  </main>
+
+  <script src="../comun.js"></script>
+
+  <script>
+    // Verifica la sesión y dibuja el menú lateral.
+    const sesion = TP.entrar();
+
+    if (!sesion) {
+      throw 0;
+    }
+
+    TP.menu();
+  </script>
+
+</body>
+</html>

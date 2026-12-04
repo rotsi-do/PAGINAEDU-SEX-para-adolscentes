@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda para administradores</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:900px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 18px;color:#2b2f8f;font-size:1.25rem}
+  h3.grupo{margin:24px 0 10px;color:#5a4a78;font-size:1.05rem}
+
+  .urgente{background:#fcebd6;border:2px solid #f0d9b8;border-radius:22px;padding:18px 22px;margin-bottom:22px}
+  .urgente h3{margin:0 0 8px;color:#5a4a78;font-size:1.1rem}
+  .urgente p{margin:0 0 6px;line-height:1.5}
+  .botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+  .barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .barra input{flex:1;min-width:200px;padding:11px 16px;border:2px solid #e3d3ee;border-radius:16px;font:inherit;color:#4a3f5c;background:#fff}
+  .btn{padding:10px 16px;border:0;border-radius:14px;background:#c9b6ea;color:#3b2f57;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{background:#bba6e2}
+  .btn.suave{background:#e6d9f2}
+  .btn.azul{background:#dbeaf8}
+
+  details{background:#fff;border:2px solid #e3d3ee;border-radius:18px;margin-bottom:12px;overflow:hidden}
+  details[open]{background:#fffafd}
+  summary{padding:14px 18px;cursor:pointer;font-weight:700;color:#5a4a78;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.3rem;line-height:1}
+  details[open] summary::after{content:"−"}
+  details p{margin:0;padding:0 18px 16px;line-height:1.55}
+
+  #sinResultados{display:none;background:#dbeaf8;border-radius:18px;padding:16px 20px;margin-bottom:16px}
+  .pie{background:#e6d9f2;border-radius:22px;padding:20px 22px;margin-top:22px}
+  .pie h3{margin:0 0 10px;color:#5a4a78}
+  .pie .botones{margin-top:0}
+
+  a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>❓ Ayuda para administradores</h1>
+    <h2>Cómo usar las herramientas de administración</h2>
+
+    <section class="urgente" aria-labelledby="tituloUrgente">
+      <h3 id="tituloUrgente">Si una persona está en riesgo</h3>
+      <p>Si alguien te cuenta que está en peligro o sufrió violencia, oriéntala a llamar al <strong>911</strong> o a acudir a un servicio de urgencias, y a hablar con una persona adulta de confianza. Los centros de apoyo y contactos están en la parte de usuarios; compártele esa información sin entrar con tu cuenta de admin.</p>
+      <p>No guardes ni compartas sus datos personales fuera de la página.</p>
+    </section>
+
+    <div class="barra">
+      <input type="search" id="buscador" placeholder="Busca una duda, por ejemplo: eliminar" aria-label="Buscar en la ayuda">
+      <button class="btn suave" id="abrirTodas" type="button">Abrir todas</button>
+      <button class="btn suave" id="cerrarTodas" type="button">Cerrar todas</button>
+    </div>
+
+    <div id="sinResultados">No encontramos nada con esa búsqueda. Prueba con otra palabra.</div>
+    <div id="lista"></div>
+
+    <section class="pie">
+      <h3>Ir directo a…</h3>
+      <div class="botones">
+        <a class="btn" href="usuariosregistrados.html">📋 Usuarios registrados</a>
+        <a class="btn azul" href="estadistica.html">📊 Estadísticas</a>
+        <a class="btn suave" href="bienvenidaadmin.html">🏠 Inicio</a>
+      </div>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Solo entran administradores (y se dibuja el menú)
+  const sesion = TP.entrar({ admin: true });
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // 2. Las preguntas, agrupadas. Para agregar una, copia un bloque y cámbialo.
+  const GRUPOS = [
+    { titulo: "👤 Usuarios", preguntas: [
+      { pregunta: "¿Cómo encuentro a un usuario?",
+        respuesta: "Entra a \"Usuarios registrados\" en el menú. Ahí está la tabla con todas las cuentas: usuario, rol y fecha de registro. Por ahora esa página no tiene buscador; si la lista es larga, presiona Ctrl + F (en Mac, Cmd + F) y escribe el nombre para encontrarlo en la tabla." },
+      { pregunta: "No veo a una persona que sí se registró, ¿por qué?",
+        respuesta: "La página guarda las cuentas en el navegador de cada computadora. Si la persona se registró desde otro navegador, otro dispositivo o en modo incógnito, esa cuenta no aparece en tu lista. Revisa que estés en el mismo navegador donde se hizo el registro." },
+      { pregunta: "¿Cómo elimino una cuenta?",
+        respuesta: "En \"Usuarios registrados\", presiona el botón \"Eliminar\" de la fila de esa cuenta y confirma. No puedes eliminar tu propia cuenta. Si la persona tenía la sesión abierta, se le cierra cuando cambie de página." },
+      { pregunta: "Un usuario olvidó su contraseña, ¿qué hago?",
+        respuesta: "La página no tiene recuperación de contraseña. La forma de ayudarle es eliminar su cuenta desde \"Usuarios registrados\" y pedirle que cree una nueva con el mismo usuario desde la página de registro." },
+      { pregunta: "¿Cómo veo cuántos usuarios hay y quién se registró hace poco?",
+        respuesta: "En \"Inicio\" aparecen las tarjetas con el total de usuarios, administradores y registros de hoy, además de las 5 cuentas más recientes. En \"Usuarios registrados\" ves el total y la lista completa." },
+      { pregunta: "¿Cómo creo otra cuenta de administrador?",
+        respuesta: "Por ahora la página no tiene una opción para crear administradores. El rol de cada cuenta se define al registrarla, así que si necesitas otro administrador hay que hacerlo desde el código de la página, no desde estas pantallas." }
+    ]},
+    { titulo: "📊 Estadísticas", preguntas: [
+      { pregunta: "¿De dónde salen los números de Estadísticas?",
+        respuesta: "Se calculan con lo que pasa en este navegador: las visitas se suman cada vez que una persona con rol usuario abre una página, y los temas se suman cuando el chatbot responde. Las visitas de administradores no se cuentan." },
+      { pregunta: "¿Para qué sirven \"Cargar datos de ejemplo\" y \"Borrar datos de seguimiento\"?",
+        respuesta: "Solo los administradores ven esos botones. \"Cargar datos de ejemplo\" llena las gráficas con números inventados para que veas cómo se ven (reemplaza los datos de seguimiento). \"Borrar datos de seguimiento\" deja las gráficas en cero. Los dos piden confirmación." },
+      { pregunta: "¿Por qué las gráficas están en cero?",
+        respuesta: "Porque todavía no hay visitas registradas en este navegador. Aparecen datos cuando personas con rol usuario usan la página, o si cargas los datos de ejemplo." }
+    ]},
+    { titulo: "🔐 Cuenta y seguridad", preguntas: [
+      { pregunta: "¿Cómo cierro sesión?",
+        respuesta: "Presiona \"Cerrar sesión\" al final del menú de la izquierda. Hazlo siempre si usas una computadora compartida." },
+      { pregunta: "¿Qué debo cuidar como administrador?",
+        respuesta: "Estás viendo información de personas, algunas pueden ser menores de edad. No compartas capturas de la lista de usuarios ni uses sus datos fuera de la página, y no pidas a nadie su contraseña." },
+      { pregunta: "¿Esta página es segura para guardar datos reales?",
+        respuesta: "No del todo. Las cuentas y contraseñas se guardan en el navegador, y alguien con conocimientos técnicos podría modificarlas. Sirve para un proyecto escolar o de prueba; para publicarla de verdad hace falta un servidor con base de datos." }
+    ]}
+  ];
+
+  const lista = document.getElementById("lista");
+
+  // 3. Crear los grupos y una tarjeta desplegable por cada pregunta
+  GRUPOS.forEach(function (grupo) {
+    const cont = document.createElement("section");
+    cont.className = "grupo-bloque";
+    const titulo = document.createElement("h3");
+    titulo.className = "grupo";
+    titulo.textContent = grupo.titulo;
+    cont.append(titulo);
+    grupo.preguntas.forEach(function (item) {
+      const detalle = document.createElement("details");
+      const resumen = document.createElement("summary");
+      resumen.textContent = item.pregunta;
+      const texto = document.createElement("p");
+      texto.textContent = item.respuesta;
+      detalle.append(resumen, texto);
+      cont.append(detalle);
+    });
+    lista.append(cont);
+  });
+
+  // 4. Quitar mayúsculas y acentos para comparar textos
+  function limpiar(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // 5. Buscador: muestra solo las preguntas que contienen lo que escribes
+  const buscador = document.getElementById("buscador");
+  const sinResultados = document.getElementById("sinResultados");
+  buscador.addEventListener("input", function () {
+    const busqueda = limpiar(buscador.value.trim());
+    let visibles = 0;
+    lista.querySelectorAll(".grupo-bloque").forEach(function (bloque) {
+      let enGrupo = 0;
+      bloque.querySelectorAll("details").forEach(function (d) {
+        const coincide = limpiar(d.textContent).includes(busqueda);
+        d.style.display = coincide ? "" : "none";
+        if (coincide) enGrupo++;
+      });
+      bloque.style.display = enGrupo === 0 ? "none" : "";
+      visibles += enGrupo;
+    });
+    sinResultados.style.display = visibles === 0 ? "block" : "none";
+  });
+
+  // 6. Abrir o cerrar todas
+  function abrirOCerrar(abrir) {
+    lista.querySelectorAll("details").forEach(function (d) { d.open = abrir; });
+  }
+  document.getElementById("abrirTodas").addEventListener("click", function () { abrirOCerrar(true); });
+  document.getElementById("cerrarTodas").addEventListener("click", function () { abrirOCerrar(false); });
+</script>
+</body>
+</html>

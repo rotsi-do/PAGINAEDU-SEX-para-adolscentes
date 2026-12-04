@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contactos</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:1000px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 20px;color:#2b2f8f;font-size:1.25rem}
+  h3{margin:0 0 10px;color:#5a4a78;font-size:1.1rem}
+  h3.grupo{margin:26px 0 12px}
+  p{line-height:1.55}
+  .rosa{background:#fde0e2}
+  .azul{background:#dbeaf8}
+  .lav{background:#e6d9f2}
+  .dur{background:#fcebd6}
+
+  .espacio-img{border:none;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;color:#5a4a78;font-size:.85rem}
+  .espacio-img:empty::before{content:"Aquí va la imagen"}
+  .espacio-img.banner{width:100%;height:220px;border-radius:22px;margin-bottom:22px}
+  .espacio-img.banner img{width:100%;height:100%;object-fit:cover}
+  .espacio-img.logo{width:100%;height:90px;border-radius:14px;margin-bottom:14px}
+  .espacio-img.logo img{max-width:85%;max-height:80px;object-fit:contain}
+
+  .urgente{background:#fcebd6;border:2px solid #f0d9b8;border-radius:22px;padding:20px 24px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+  .urgente .texto{flex:1;min-width:240px}
+  .urgente h3{margin:0 0 6px}
+  .urgente p{margin:0}
+  .grande{font-size:2.4rem;font-weight:700;color:#5a4a78;text-decoration:none;background:#fff;border:2px solid #f0d9b8;border-radius:18px;padding:6px 26px}
+  .grande:hover{background:#fffafd}
+
+  .contactos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .contacto{border:2px solid #e3d3ee;border-radius:22px;padding:22px;display:flex;flex-direction:column}
+  .contacto h4{margin:0 0 8px;color:#5a4a78;font-size:1.05rem}
+  .contacto p{margin:0 0 12px;font-size:.95rem}
+  .contacto .horario{font-size:.85rem;opacity:.85;margin:0 0 12px}
+  .contacto .direccion{font-size:.88rem;margin:0 0 12px}
+
+  .acciones{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+  .tel{margin-top:auto;align-self:flex-start;padding:10px 16px;border-radius:14px;background:#fff;border:2px solid #e3d3ee;color:#3b2f57;font-weight:700;font-size:1.1rem;text-decoration:none}
+  .acciones .tel{margin-top:0}
+  .tel:hover{background:#fffafd;border-color:#bba6e2}
+  .web{padding:10px 14px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;font-size:.9rem;text-decoration:none}
+  .web:hover{background:#bba6e2}
+
+  .pie{background:#e6d9f2;border-radius:22px;padding:20px 22px;margin-top:26px}
+  .pie p{margin:0 0 10px;font-size:.95rem}
+  .pie p:last-child{margin:0}
+  .btn{padding:10px 16px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;text-decoration:none;display:inline-block}
+  .btn:hover{background:#bba6e2}
+
+  a:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>📞 Contactos</h1>
+    <h2>Líneas de ayuda y centros de atención</h2>
+
+    <div class="espacio-img banner" data-img="banner"></div>
+
+    <section class="urgente" aria-labelledby="tituloUrgente">
+      <div class="texto">
+        <h3 id="tituloUrgente">Si estás en peligro ahora</h3>
+        <p>Llama al número de emergencias desde cualquier teléfono. Si puedes, avisa también a una persona adulta de confianza.</p>
+      </div>
+      <a class="grande" href="tel:911" aria-label="Llamar al 911">911</a>
+    </section>
+
+    <h3 class="grupo">📍 Villa Victoria, Estado de México</h3>
+    <div class="contactos">
+
+      <article class="contacto lav">
+        <div class="espacio-img logo" data-img="hospital"></div>
+        <h4>Hospital Municipal Guadalupe Victoria Bicentenario</h4>
+        <p>Atención médica y orientación para adolescentes mediante el Servicio Amigable de salud sexual y reproductiva. El directorio oficial lo identifica como unidad con Servicio Amigable.</p>
+        <p class="direccion">Avenida Lázaro Cárdenas núm. 25, colonia Centro, C. P. 50960, Villa Victoria, Estado de México.</p>
+        <p class="horario">Servicio Amigable: lunes a viernes, de 14:00 a 22:00 horas</p>
+        <div class="acciones">
+          <a class="tel" href="tel:7262516322">726 251 6322</a>
+          <a class="web" href="https://www.google.com/maps/search/?api=1&query=Hospital+Municipal+Guadalupe+Victoria+Bicentenario+Villa+Victoria" target="_blank" rel="noopener noreferrer">Ver en mapa</a>
+          <a class="web" href="https://cnegsr.salud.gob.mx/contenidos/descargas/SSRA/ServAmiga/EdoMex.pdf" target="_blank" rel="noopener noreferrer">Directorio oficial</a>
+        </div>
+      </article>
+
+      <article class="contacto rosa">
+        <div class="espacio-img logo" data-img="dif"></div>
+        <h4>Sistema Municipal DIF de Villa Victoria</h4>
+        <p>Asistencia social y orientación familiar. Puedes preguntar por apoyos disponibles para adolescentes embarazadas y madres jóvenes; confírmalos directamente con el DIF.</p>
+        <p class="direccion">Avenida Lázaro Cárdenas s/n, colonia Centro, C. P. 50960, Villa Victoria, Estado de México.</p>
+        <div class="acciones">
+          <a class="tel" href="tel:7262515504">726 251 5504</a>
+          <a class="web" href="https://www.google.com/maps/search/?api=1&query=DIF+Municipal+Villa+Victoria+Estado+de+Mexico" target="_blank" rel="noopener noreferrer">Ver en mapa</a>
+          <a class="web" href="https://villavictoria.edomex.gob.mx/" target="_blank" rel="noopener noreferrer">Ayuntamiento</a>
+        </div>
+      </article>
+
+      <article class="contacto azul">
+        <div class="espacio-img logo" data-img="mujer"></div>
+        <h4>Dirección de la Mujer del Ayuntamiento de Villa Victoria</h4>
+        <p>Orientación sobre programas municipales para mujeres. Puedes preguntar por servicios de apoyo para adolescentes embarazadas.</p>
+        <p class="direccion">Avenida Lázaro Cárdenas s/n, colonia Centro, Villa Victoria, Estado de México (dirección de referencia).</p>
+        <p class="horario">Teléfono del Ayuntamiento</p>
+        <div class="acciones">
+          <a class="tel" href="tel:7262515238">726 251 5238</a>
+          <a class="web" href="https://www.google.com/maps/search/?api=1&query=Ayuntamiento+de+Villa+Victoria+Estado+de+Mexico" target="_blank" rel="noopener noreferrer">Ver en mapa</a>
+          <a class="web" href="https://villavictoria.edomex.gob.mx/directorio" target="_blank" rel="noopener noreferrer">Directorio</a>
+        </div>
+      </article>
+
+    </div>
+
+    <h3 class="grupo">🛡️ Violencia y denuncia</h3>
+    <div class="contactos">
+
+      <article class="contacto rosa">
+        <div class="espacio-img logo" data-img="sinViolencia"></div>
+        <h4>Línea Sin Violencia</h4>
+        <p>Orientación y apoyo para personas que viven violencia, en especial mujeres.</p>
+        <p class="horario">Todo el país</p>
+        <a class="tel" href="tel:8001084053">800 108 4053</a>
+      </article>
+
+      <article class="contacto lav">
+        <div class="espacio-img logo" data-img="denuncia"></div>
+        <h4>Denuncia anónima</h4>
+        <p>Para reportar un delito sin dar tu nombre. No es para emergencias: en ese caso llama al 911.</p>
+        <p class="horario">Todo el país</p>
+        <a class="tel" href="tel:089">089</a>
+      </article>
+
+    </div>
+
+    <h3 class="grupo">🧠 Salud mental</h3>
+    <div class="contactos">
+
+      <article class="contacto rosa">
+        <div class="espacio-img logo" data-img="imss"></div>
+        <h4>Salud mental del IMSS</h4>
+        <p>Información sobre servicios de salud mental para personas derechohabientes. Marca la opción 4.</p>
+        <p class="horario">Todo el país</p>
+        <a class="tel" href="tel:8002222668">800 2222 668</a>
+      </article>
+
+    </div>
+
+    <section class="pie">
+      <p>Los números pueden cambiar. Si una línea no responde, llama al 911 en caso de urgencia o busca un centro de salud cercano.</p>
+      <p>Para servicios médicos y orientación sobre salud sexual, consulta los centros de apoyo.</p>
+      <a class="btn" href="centrosdeapoyo.html">🏥 Ver centros de apoyo</a>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // Entran usuarios con sesión (y se dibuja el menú)
+  const sesion = TP.entrar();
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // PEGA AQUÍ LOS ENLACES DE TUS IMÁGENES
+  // Si dejas uno vacío, se queda el espacio con "Aquí va la imagen".
+  const IMAGENES = {
+    banner: "https://i.pinimg.com/1200x/d3/11/94/d31194cc15f22ce97533ea470feaa50e.jpg",
+    hospital: "https://lh3.googleusercontent.com/grass-cs/AABkmLe66OMTXl6kpAUi_GFAV0RzJqnn2CasbYtypxAky34wTTi9Dc41cJqN8YU010BlHPC0pIbrO42nxjfp9cMt7ouuxwf4c6uogYISUcEsNSho5NKrZljFuzqu2kuJTja6xQfiYWvu=w408-h306-k-no",
+    dif: "https://lh3.googleusercontent.com/grass-cs/AABkmLfldLaItpVI1lSPCwpN0M7BJ-cxXXX8LHOjTJaNQ77x4Y2lthRYgYYYiMgNyLIZT68GaIw_3wDg05RjBSpRtUFPQTaj283HUg3i9ROQN3mS6xwOijiklXaZXpnoBoOPKEe97Mg3=w519-h240-k-no",
+    mujer: "https://lh3.googleusercontent.com/grass-cs/AABkmLfoYUWbWl2ir--_Nu-Oe9eKtDXj9lXbHDcImuIaSJJHqmd30QpJobPPoEseMhoNTi32Cc_lYRtiHYfgz0AXHow2fJ91bUCX5BXP8n9gztUVPA6bQOFAJ1d95-y8aAl4O6lo-ahwbNasnd4=w426-h240-k-no",
+    sinViolencia: "https://tse4.mm.bing.net/th/id/OIP._ZYgiGD9X4ca3w1BW1GH0wHaHa?r=0&pid=Api&h=220&P=0",
+    denuncia: "https://apan.gob.mx/portal/wp-content/uploads/2024/05/BOTON-089.png",
+    imss: "https://cdn.freelogovectors.net/wp-content/uploads/2020/10/imss-logo.png"
+  };
+
+  document.querySelectorAll(".espacio-img[data-img]").forEach(function (caja) {
+    const enlace = IMAGENES[caja.dataset.img];
+    if (!enlace) return;
+    const img = document.createElement("img");
+    img.alt = "";
+    img.onerror = function () { img.remove(); };
+    img.src = enlace;
+    caja.append(img);
+  });
+</script>
+</body>
+</html>

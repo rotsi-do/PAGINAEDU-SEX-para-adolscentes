@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Desarrolladores e info</title>
+
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            background: #fff1f6;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: #4a3f5c;
+        }
+
+        aside {
+            width: 260px;
+            flex-shrink: 0;
+            background: #fff;
+            border-right: 2px solid #e3d3ee;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quien {
+            font-size: .85rem;
+            margin: 0 0 12px 10px;
+            color: #5a4a78;
+        }
+
+        aside a {
+            padding: 12px 14px;
+            border-radius: 40px;
+            color: #4a3f5c;
+            text-decoration: none;
+        }
+
+        aside a:hover {
+            background: #f5eefb;
+        }
+
+        aside a.activo {
+            background: #e6d9f2;
+            font-weight: 700;
+        }
+
+        main {
+            flex: 1;
+            padding: 45px 20px;
+            min-width: 0;
+            max-width: 1000px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            color: #5a4a78;
+            font-size: 2rem;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            color: #2b2f8f;
+            font-size: 1.25rem;
+        }
+
+        h3 {
+            margin: 0 0 12px;
+            color: #5a4a78;
+            font-size: 1.1rem;
+        }
+
+        .pestanas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .pestana {
+            padding: 10px 18px;
+            border: 2px solid #e3d3ee;
+            border-radius: 14px;
+            background: #fff;
+            color: #4a3f5c;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .pestana:hover {
+            background: #f5eefb;
+        }
+
+        .pestana[aria-selected="true"] {
+            background: #e6d9f2;
+            font-weight: 700;
+        }
+
+        .panel[hidden] {
+            display: none;
+        }
+
+        .barra {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .contador {
+            font-size: .95rem;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 14px;
+            background: #c9b6ea;
+            color: #3b2f57;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #bba6e2;
+        }
+
+        .estado {
+            min-height: 1.3em;
+            margin: 0 0 14px;
+            font-size: .9rem;
+            color: #2b2f8f;
+        }
+
+.equipo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 22px;
+}
+
+.integrante {
+    border: 5px solid #e3d3ee;
+    border-radius: 28px;
+    padding: 32px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Círculos preparados para las fotografías */
+/* Fotos cuadradas con esquinas redondeadas */
+.avatar {
+width: 190px;
+height: 190px;
+margin: 0 auto 18px;
+border-radius: 24px;
+background: #fff;
+border: 4px solid #e3d3ee;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+
+.avatar img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 18px;
+display: block;
+}
+
+
+.integrante .nombre {
+    font-weight: 700;
+    color: #5a4a78;
+    font-size: 1.2rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.integrante .rol {
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .75);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2b2f8f;
+}
+
+        .caja p {
+            margin: 0 0 8px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .dato {
+            border-radius: 18px;
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .dato .valor {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5a4a78;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            border-radius: 14px;
+            background: #dbeaf8;
+            font-size: .9rem;
+        }
+
+        .nota {
+            background: #fcebd6;
+            border: 2px solid #f0d9b8;
+            border-radius: 22px;
+            padding: 16px 20px;
+            line-height: 1.6;
+            font-size: .93rem;
+        }
+
+        .nota ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #9b8bd4;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                flex-direction: column;
+            }
+
+            aside {
+                width: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                border-right: 0;
+                border-bottom: 2px solid #e3d3ee;
+            }
+
+            .quien {
+                width: 100%;
+                margin: 0;
+            }
+
+            main {
+                padding: 22px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside id="menu"></aside>
+
+    <main>
+
+        <h1>👩‍💻 Desarrolladores e info</h1>
+        <h2>Quién hizo esta página y cómo funciona</h2>
+
+        <div class="pestanas" role="tablist" aria-label="Secciones">
+
+            <button class="pestana"
+                role="tab"
+                id="tab-equipo"
+                aria-controls="panel-equipo"
+                aria-selected="true"
+                type="button">
+                👥 Equipo
+            </button>
+
+            <button class="pestana"
+                role="tab"
+                id="tab-info"
+                aria-controls="panel-info"
+                aria-selected="false"
+                type="button">
+                ℹ️ Sobre el proyecto
+            </button>
+
+        </div>
+
+        <section class="panel"
+            id="panel-equipo"
+            role="tabpanel"
+            aria-labelledby="tab-equipo">
+
+            <div class="barra">
+                <span class="contador" id="contador"></span>
+
+                <button class="btn" id="btnCopiar" type="button">
+                    📋 Copiar lista del equipo
+                </button>
+            </div>
+
+            <p class="estado" id="estado" role="status"></p>
+
+            <div class="equipo" id="equipo"></div>
+
+        </section>
+
+        <section class="panel"
+            id="panel-info"
+            role="tabpanel"
+            aria-labelledby="tab-info"
+            hidden>
+
+            <div class="datos">
+
+                <div class="dato" style="background:#fde0e2">
+                    <div class="valor" id="datoVersion"></div>
+                    versión
+                </div>
+
+                <div class="dato" style="background:#dbeaf8">
+                    <div class="valor" id="datoAnio"></div>
+                    año
+                </div>
+
+                <div class="dato" style="background:#e6d9f2">
+                    <div class="valor" id="datoEquipo"></div>
+                    integrantes
+                </div>
+
+            </div>
+
+            <section class="caja">
+
+                <h3>🌸 Embarazo adolescente</h3>
+
+                <p>
+                    <strong>Información clara y sin juicios.</strong>
+                    Esta página busca que adolescentes puedan informarse sobre
+                    el embarazo en la adolescencia, los métodos anticonceptivos,
+                    los mitos más comunes y dónde pedir apoyo.
+                </p>
+
+                <p>
+                    Hay dos tipos de cuenta:
+                    <strong>usuarios</strong>, que consultan la información,
+                    y <strong>administradores</strong>, que además ven cómo se
+                    usa la página para mejorarla.
+                </p>
+
+            </section>
+
+            <section class="caja">
+
+                <h3>🧰 Tecnologías</h3>
+
+                <div class="chips" id="chips"></div>
+
+            </section>
+
+            <section class="nota">
+
+                <strong>Qué debes saber:</strong>
+
+                <ul>
+                    <li>
+                        Tu cuenta se guarda en una base de datos (Supabase) y tus
+                        consultas se guardan en el navegador de este dispositivo.
+                    </li>
+
+                    <li>
+                        La información es orientativa y no sustituye
+                        la atención de un médico.
+                    </li>
+
+                    <li>
+                        Las cifras de "Datos y cifras" vienen de fuentes
+                        como la OMS y el INEGI y cambian cada año.
+                    </li>
+
+                    <li>
+                        No uses tu nombre real como usuario ni escribas
+                        datos personales en el chat o en las reseñas.
+                    </li>
+                </ul>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="../comun.js"></script>
+
+    <script>
+        // 1. Entran usuarios con sesión y se dibuja el menú
+
+        const sesion = TP.entrar();
+
+        if (!sesion) throw 0;
+
+        TP.menu();
+
+
+        // 2. DATOS DEL EQUIPO
+        // En "imagen" escribe la ruta de cada fotografía.
+
+        const EQUIPO = [
+
+            {
+                nombre: "Carmen Aurora Flores Gonzales",
+                imagen: "aurora.jpeg",
+                rol: "Investigación y contenido"
+            },
+
+            {
+                nombre: "Andrea Roxxana Carmona de los Santos",
+                imagen: "anea.jpeg",
+                rol: "Programación y base de datos"
+            },
+
+            {
+                nombre: "Danna Paola Velázquez Iniesta",
+                imagen: "paola.jpeg",
+                rol: "Diseño visual"
+            },
+
+            {
+                nombre: "Ian Yahel Franco Gaspar",
+                imagen: "ian.jpeg",
+                rol: "Chatbot y preguntas frecuentes"
+            },
+
+            {
+                nombre: "María José Gomora Ruiz",
+                imagen: "majo.jpeg",
+                rol: "Coordinación y revisión"
+            }
+
+        ];
+
+
+        const VERSION = "1.0";
+        const ROL_POR_DEFECTO = "Desarrollador/a";
+
+        const ANIO = new Date().getFullYear();
+
+        const TECNOLOGIAS = [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "Supabase (cuentas y base de datos)",
+            "localStorage",
+            "Gemini (enlace del chatbot)"
+        ];
+
+
+        const COLORES = [
+            "#fde0e2",
+            "#dbeaf8",
+            "#e6d9f2",
+            "#fcebd6"
+        ];
+
+
+        // Crear las tarjetas del equipo
+
+        const zonaEquipo = document.getElementById("equipo");
+
+        EQUIPO.forEach(function (persona, i) {
+
+            const tarjeta = document.createElement("article");
+
+            tarjeta.className = "integrante";
+
+            tarjeta.style.background = COLORES[i % COLORES.length];
+
+
+            // Círculo para la fotografía
+
+            const avatar = document.createElement("div");
+
+            avatar.className = "avatar";
+
+
+            // Espacio para la imagen de cada integrante
+
+            if (persona.imagen.trim() !== "") {
+
+                const imagen = document.createElement("img");
+
+                imagen.src = persona.imagen;
+
+                imagen.alt = "Foto de " + persona.nombre;
+
+                avatar.appendChild(imagen);
+
+            }
+
+
+            // Nombre del integrante
+
+            const nombre = document.createElement("div");
+
+            nombre.className = "nombre";
+
+            nombre.textContent = persona.nombre;
+
+
+            tarjeta.append(avatar, nombre);
+
+
+            // Rol: el de cada persona, o "Desarrollador/a" si no tiene uno
+            const rol = document.createElement("div");
+            rol.className = "rol";
+            rol.textContent = persona.rol || ROL_POR_DEFECTO;
+            tarjeta.append(rol);
+
+
+            zonaEquipo.append(tarjeta);
+
+        });
+
+
+        // Mostrar la cantidad de integrantes
+
+        document.getElementById("contador").textContent =
+            EQUIPO.length + " integrantes del equipo";
+
+
+        // Mostrar la información del proyecto
+
+        document.getElementById("datoVersion").textContent = VERSION;
+
+        document.getElementById("datoAnio").textContent = ANIO;
+
+        document.getElementById("datoEquipo").textContent = EQUIPO.length;
+
+
+        // Crear las etiquetas de tecnologías
+
+        const zonaChips = document.getElementById("chips");
+
+        TECNOLOGIAS.forEach(function (tecnologia) {
+
+            const chip = document.createElement("span");
+
+            chip.className = "chip";
+
+            chip.textContent = tecnologia;
+
+            zonaChips.append(chip);
+
+        });
+
+
+        // Cambiar entre las pestañas
+
+        const pestanas = document.querySelectorAll(".pestana");
+
+        pestanas.forEach(function (boton) {
+
+            boton.addEventListener("click", function () {
+
+                pestanas.forEach(function (b) {
+
+                    const activa = b === boton;
+
+                    b.setAttribute(
+                        "aria-selected",
+                        activa ? "true" : "false"
+                    );
+
+                    document.getElementById(
+                        b.getAttribute("aria-controls")
+                    ).hidden = !activa;
+
+                });
+
+            });
+
+        });
+
+
+        // Copiar la lista de integrantes
+
+        document.getElementById("btnCopiar").addEventListener(
+            "click",
+            function () {
+
+                const estado = document.getElementById("estado");
+
+                const texto = EQUIPO
+                    .map(function (persona) {
+                        return persona.nombre;
+                    })
+                    .join("\n");
+
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+
+                    navigator.clipboard.writeText(texto).then(
+
+                        function () {
+                            estado.textContent = "Lista copiada.";
+                        },
+
+                        function () {
+                            estado.textContent =
+                                "No se pudo copiar. Selecciona los nombres y cópialos a mano.";
+                        }
+
+                    );
+
+                } else {
+
+                    estado.textContent =
+                        "Tu navegador no permite copiar desde aquí. Selecciona los nombres y cópialos a mano.";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

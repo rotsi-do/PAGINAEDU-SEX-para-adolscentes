@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estadísticas</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:1000px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 20px;color:#2b2f8f;font-size:1.25rem}
+  h3{margin:0 0 12px;color:#5a4a78;font-size:1.1rem}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:26px}
+  .tarjeta{border:2px solid #e3d3ee;border-radius:22px;padding:22px;text-align:center}
+  .tarjeta .num{font-size:2.6rem;font-weight:700;color:#5a4a78}
+  .rosa{background:#fde0e2}.azul{background:#dbeaf8}.lav{background:#e6d9f2}.dur{background:#fcebd6}
+  .caja{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:20px 22px;margin-bottom:26px}
+  .barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .barra input,.barra select{padding:11px 16px;border:2px solid #e3d3ee;border-radius:16px;font:inherit;color:#4a3f5c;background:#fff}
+  .barra input{flex:1;min-width:200px}
+  .btn{padding:10px 16px;border:0;border-radius:14px;background:#c9b6ea;color:#3b2f57;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{background:#bba6e2}
+  .btn.suave{background:#e6d9f2}.btn.azul{background:#dbeaf8}.btn.rojo{background:#fde0e2}
+  .vacio{background:#dbeaf8;border-radius:18px;padding:16px 20px;margin-bottom:16px}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+  .grafica{display:flex;align-items:stretch;gap:12px;height:220px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+  .col .area{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+  .col .b{width:100%;max-width:52px;background:#c9b6ea;border-radius:10px 10px 0 0;min-height:3px}
+  .col.hoy .b{background:#9b8bd4}
+  .col .n{font-weight:700;color:#5a4a78;font-size:.9rem;margin-bottom:4px}
+  .col .d{font-size:.8rem;margin-top:6px;text-transform:capitalize}
+  .tema{margin-bottom:14px}
+  .tema .fila{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .tema .pista{background:#f5eefb;border-radius:12px;height:16px;overflow:hidden}
+  .tema .relleno{height:100%;background:#bba6e2;border-radius:12px}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px}
+  .nota{font-size:.9rem;margin:0 0 12px;line-height:1.5}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>📊 Estadísticas</h1>
+    <h2>Cómo se usa la página</h2>
+
+    <div class="tarjetas">
+      <div class="tarjeta rosa"><div class="num" id="nTotal">0</div>visitas en total</div>
+      <div class="tarjeta azul"><div class="num" id="nHoy">0</div>visitas hoy</div>
+      <div class="tarjeta lav"><div class="num" id="nSemana">0</div>últimos 7 días</div>
+      <div class="tarjeta dur"><div class="num" id="nTema" style="font-size:1.4rem;padding:14px 0">—</div>tema más consultado</div>
+    </div>
+
+    <section class="caja">
+      <h3>Visitas de los últimos 7 días</h3>
+      <div class="grafica" id="grafica" role="img" aria-label="Gráfica de visitas por día"></div>
+    </section>
+
+    <section class="caja">
+      <h3>Temas consultados en el chatbot</h3>
+      <div id="temas"></div>
+    </section>
+
+    <section class="caja">
+      <h3>Datos de seguimiento</h3>
+      <p class="nota">Las visitas de administradores no se cuentan. Los datos de ejemplo reemplazan los reales; ambos botones piden confirmación.</p>
+      <div class="acciones">
+        <button class="btn azul" id="ejemplo" type="button">Cargar datos de ejemplo</button>
+        <button class="btn rojo" id="borrar" type="button">Borrar datos de seguimiento</button>
+      </div>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Solo entran administradores (y se dibuja el menú)
+  const sesion = TP.entrar({ admin: true });
+  if (!sesion) throw 0;
+  TP.menu();
+
+  function leer(clave) {
+    try { return JSON.parse(localStorage.getItem(clave)) || {}; }
+    catch (e) { return {}; }
+  }
+  function fechaLocal(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  const TEMAS = ["Cuidados", "Métodos", "Embarazo adolescente", "Otro"];
+
+  // 2. Dibujar todo con los datos guardados
+  function pintar() {
+    const dias = leer("tp_visitas_dia");
+    const temas = leer("tp_temas");
+
+    // tarjetas
+    const total = Object.values(dias).reduce(function (a, b) { return a + b; }, 0);
+    const hoy = new Date();
+    const ultimos = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+      ultimos.push({ clave: fechaLocal(d), etiqueta: d.toLocaleDateString("es-MX", { weekday: "short" }), valor: 0, esHoy: i === 0 });
+    }
+    ultimos.forEach(function (u) { u.valor = dias[u.clave] || 0; });
+    const semana = ultimos.reduce(function (a, u) { return a + u.valor; }, 0);
+
+    document.getElementById("nTotal").textContent = total;
+    document.getElementById("nHoy").textContent = dias[fechaLocal(hoy)] || 0;
+    document.getElementById("nSemana").textContent = semana;
+
+    // gráfica de barras
+    const grafica = document.getElementById("grafica");
+    grafica.replaceChildren();
+    const max = Math.max.apply(null, ultimos.map(function (u) { return u.valor; }).concat(1));
+    ultimos.forEach(function (u) {
+      const col = document.createElement("div");
+      col.className = "col" + (u.esHoy ? " hoy" : "");
+      const n = document.createElement("div");
+      n.className = "n";
+      n.textContent = u.valor;
+      const area = document.createElement("div");
+      area.className = "area";
+      const b = document.createElement("div");
+      b.className = "b";
+      b.style.height = (u.valor / max * 100) + "%";
+      area.append(b);
+      const d = document.createElement("div");
+      d.className = "d";
+      d.textContent = u.etiqueta;
+      col.append(n, area, d);
+      grafica.append(col);
+    });
+
+    // temas
+    const nombres = TEMAS.concat(Object.keys(temas).filter(function (t) { return TEMAS.indexOf(t) === -1; }));
+    const totalTemas = nombres.reduce(function (a, t) { return a + (temas[t] || 0); }, 0);
+    const cont = document.getElementById("temas");
+    cont.replaceChildren();
+    let top = null;
+    nombres.forEach(function (t) {
+      const v = temas[t] || 0;
+      if (v > 0 && (!top || v > (temas[top] || 0))) top = t;
+      const pct = totalTemas ? Math.round(v / totalTemas * 100) : 0;
+      const bloque = document.createElement("div");
+      bloque.className = "tema";
+      const fila = document.createElement("div");
+      fila.className = "fila";
+      const a = document.createElement("span");
+      a.textContent = t;
+      const b = document.createElement("strong");
+      b.textContent = v + " (" + pct + "%)";
+      fila.append(a, b);
+      const pista = document.createElement("div");
+      pista.className = "pista";
+      const relleno = document.createElement("div");
+      relleno.className = "relleno";
+      relleno.style.width = pct + "%";
+      pista.append(relleno);
+      bloque.append(fila, pista);
+      cont.append(bloque);
+    });
+    document.getElementById("nTema").textContent = top || "Sin datos";
+  }
+
+  // 3. Datos de ejemplo
+  document.getElementById("ejemplo").addEventListener("click", function () {
+    if (!confirm("Esto reemplaza los datos de seguimiento actuales con números inventados. ¿Continuar?")) return;
+    const dias = {};
+    const hoy = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+      dias[fechaLocal(d)] = 5 + Math.floor(Math.random() * 40);
+    }
+    localStorage.setItem("tp_visitas_dia", JSON.stringify(dias));
+    localStorage.setItem("tp_temas", JSON.stringify({
+      "Cuidados": 18 + Math.floor(Math.random() * 20),
+      "Métodos": 25 + Math.floor(Math.random() * 25),
+      "Embarazo adolescente": 10 + Math.floor(Math.random() * 15),
+      "Otro": 4 + Math.floor(Math.random() * 10)
+    }));
+    pintar();
+  });
+
+  // 4. Borrar datos
+  document.getElementById("borrar").addEventListener("click", function () {
+    if (!confirm("Se borrarán las visitas y los temas guardados. Las gráficas quedarán en cero. ¿Continuar?")) return;
+    localStorage.removeItem("tp_visitas_dia");
+    localStorage.removeItem("tp_temas");
+    pintar();
+  });
+
+  pintar();
+</script>
+</body>
+</html>

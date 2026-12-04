@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos y cifras</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:1000px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 18px;color:#2b2f8f;font-size:1.25rem}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .filtro{padding:9px 16px;border:2px solid #e3d3ee;border-radius:14px;background:#fff;color:#4a3f5c;font:inherit;cursor:pointer}
+  .filtro:hover{background:#f5eefb}
+  .filtro[aria-pressed="true"]{background:#e6d9f2;font-weight:700}
+
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+  .tarjeta{border:2px solid #e3d3ee;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px}
+
+  /* ESPACIO DE LA IMAGEN: siempre se ve, en blanco, aunque todavía no pongas la foto */
+  .imagen{background:#fff;border-radius:16px;height:130px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .imagen img{width:100%;height:100%;object-fit:cover}
+
+  .tarjeta .etiqueta{font-size:.85rem;color:#5a4a78}
+  .tarjeta .numero{font-size:2.4rem;font-weight:700;color:#5a4a78;line-height:1.1}
+  .tarjeta .texto{line-height:1.5}
+  .tarjeta .fuente{margin-top:auto;font-size:.82rem}
+  .tarjeta .fuente a{color:#2b2f8f}
+  .c-mundo{background:#dbeaf8}.c-latam{background:#fcebd6}.c-mexico{background:#fde0e2}
+  .c-villavictoria{background:#e2f3e6}
+
+  .nota{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:18px 22px;margin-top:26px;line-height:1.55}
+  .nota .btn{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;text-decoration:none}
+  .nota .btn:hover{background:#bba6e2}
+
+  /* APARTADO VILLA VICTORIA (se muestra al elegir ese filtro) */
+  .local[hidden]{display:none}
+  .local .nota h3{margin:0 0 8px;color:#5a4a78;font-size:1.1rem}
+  .local .nota p{margin:0 0 10px}
+  .local .nota ul{margin:6px 0 0;padding-left:20px}
+  .local .nota li{margin-bottom:4px}
+  .local .nota a{color:#2b2f8f}
+
+  a:focus-visible,button:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>🔢 Datos y cifras</h1>
+    <h2>Lo que dicen las fuentes oficiales</h2>
+
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por región"></div>
+    <div class="tarjetas" id="tarjetas"></div>
+
+    <!-- ===== VILLA VICTORIA: textos que aparecen al elegir ese filtro ===== -->
+    <section class="local" id="villa-victoria" hidden>
+      <div class="nota">
+        <h3>🌱 ¿Por qué es importante?</h3>
+        <p>Estas cifras ayudan a comprender la importancia de contar con educación sexual integral, información confiable sobre métodos anticonceptivos y servicios de salud accesibles para adolescentes.</p>
+        <p>El embarazo adolescente puede tener consecuencias para la salud, los estudios y los proyectos de vida. La prevención debe acompañarse de información, apoyo y respeto, sin juzgar a quienes viven esta situación.</p>
+      </div>
+
+      <div class="nota">
+        <h3>📚 Fuentes oficiales para consultar</h3>
+        <ul>
+          <li><a href="https://coespo.edomex.gob.mx/sites/coespo.edomex.gob.mx/files/files/PDF/Embarazo_Adolescente_2023%20digital%20%281%29.pdf" target="_blank" rel="noopener noreferrer">COESPO: Embarazo Adolescente 2023</a></li>
+          <li><a href="https://copladem.edomex.gob.mx/sites/copladem.edomex.gob.mx/files/files/pdf/Planes%20y%20programas/Mpales-2022-2024/Villa_Victoria%20_2022_2024.pdf" target="_blank" rel="noopener noreferrer">Plan de Desarrollo Municipal de Villa Victoria 2022–2024</a></li>
+          <li><a href="https://www.inegi.org.mx/sistemas/olap/Proyectos/bd/continuas/natalidad/nacimientos.asp" target="_blank" rel="noopener noreferrer">INEGI: Estadísticas de nacimientos registrados</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="nota">
+      <strong>Importante:</strong> estas cifras son estimaciones y cambian cada año. Detrás de cada número hay personas reales, por eso la información sirve para entender y prevenir, no para juzgar.
+      <br>Datos consultados en octubre de 2026.
+      <br><a class="btn" href="estadistica.html">📊 Ver estadísticas</a>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Entran usuarios con sesión (y se dibuja el menú)
+  const sesion = TP.entrar();
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // 2. Los datos. Para agregar uno, copia un bloque. "region" puede ser: mundo, latam o mexico.
+  //
+  //    IMÁGENES: "imagen" es la dirección de la imagen (un enlace https://... o el nombre de un
+  //    archivo guardado en esta carpeta, como "dato1.jpg"). "alt" es un TEXTO corto que describe
+  //    lo que muestra la imagen, para quien no puede verla. No pongas enlaces en "alt".
+  //    Mientras la imagen no cargue, el recuadro blanco se queda vacío.
+  const DATOS = [
+    { region: "mundo", numero: "41.3",
+      texto: "nacimientos por cada 1,000 adolescentes de 15 a 19 años en el mundo en 2023. En el año 2000 eran 64.5.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/",
+      imagen: "https://public.flourish.studio/published_thumbnails/visualisation/11777082/ea10f12faf255084.jpg", alt: "Imagen ilustrativa sobre la tasa mundial de nacimientos en adolescentes" },
+    { region: "mundo", numero: "21 millones",
+      texto: "de chicas de 15 a 19 años se embarazan cada año en regiones en desarrollo, y unos 12 millones dan a luz.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/",
+      imagen: "https://tse3.mm.bing.net/th/id/OIP.oiuktYaVs4y0smT4Pcs4hQHaJt?r=0&pid=Api&h=220&P=0", alt: "Imagen ilustrativa sobre embarazos adolescentes en regiones en desarrollo" },
+    { region: "mundo", numero: "Más riesgo",
+      texto: "El embarazo en la adolescencia es más frecuente entre quienes tienen menos educación o menos recursos, y el matrimonio infantil y el abuso sexual aumentan el riesgo.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/",
+      imagen: "https://tse1.mm.bing.net/th/id/OIP.cj2RpGRpwQ52nbGUNlmQSQHaHv?r=0&pid=Api&h=220&P=0", alt: "Imagen ilustrativa sobre factores de riesgo" },
+    { region: "latam", numero: "51.4",
+      texto: "nacimientos por cada 1,000 adolescentes en América Latina y el Caribe, una de las cifras más altas del mundo.",
+      fuente: "OMS, según El Caribe", enlace: "https://www.elcaribe.com.do/panorama/pais/one-reporta-1639-embarazos-en-ninas-de-12-a-15-anos-durante-2025/",
+      imagen: "https://static.dw.com/image/55732078_7.png", alt: "Imagen ilustrativa sobre América Latina y el Caribe" },
+    { region: "mexico", numero: "45.2",
+      texto: "nacimientos por cada 1,000 mujeres de 15 a 19 años en México en 2023.",
+      fuente: "INEGI, ENADID 2023, según UnoTV", enlace: "https://www.unotv.com/nacional/9-de-cada-100-adolescentes-ya-son-madres-en-comunidades-indigenas-inegi/",
+      imagen: "https://blob.posta.com.mx/images/2025/09/25/fecundidad-adolescente-tasa-aed19cd2-focus-0-0-825-550.webp", alt: "Imagen ilustrativa sobre la tasa de fecundidad adolescente en México" },
+    { region: "mexico", numero: "90.3",
+      texto: "nacimientos por cada 1,000 adolescentes que hablan una lengua indígena: el doble que el promedio nacional.",
+      fuente: "INEGI, ENADID 2023, según UnoTV", enlace: "https://www.unotv.com/nacional/9-de-cada-100-adolescentes-ya-son-madres-en-comunidades-indigenas-inegi/",
+      imagen: "https://static.wixstatic.com/media/23f5d8_ad3c155a2ea847ebb20b5fe75b341331~mv2.jpg/v1/fill/w_2500,h_1666,al_c/23f5d8_ad3c155a2ea847ebb20b5fe75b341331~mv2.jpg", alt: "Imagen ilustrativa sobre adolescentes de comunidades indígenas" },
+    { region: "mexico", numero: "13%",
+      texto: "de los nacimientos registrados en México en 2023 fueron de madres de 15 a 19 años, y 0.4% de niñas de 10 a 14 años.",
+      fuente: "INEGI, según Expansión", enlace: "https://politica.expansion.mx/mexico/2024/11/07/mas-de-100-000-nacimientos-fueron-de-madres-ninas-y-adolescentes-en-2023",
+      imagen: "https://tse2.mm.bing.net/th/id/OIP.NKw9TsmTQDgIki7J6TFgcgHaDt?r=0&pid=Api&h=220&P=0", alt: "Imagen ilustrativa sobre nacimientos de madres adolescentes" },
+    { region: "mexico", numero: "21 al día",
+      texto: "niñas menores de 15 años se convirtieron en madres cada día en México durante 2024.",
+      fuente: "UnoTV", enlace: "https://www.unotv.com/nacional/embarazos-adolescentes-mexico-ninas-edades/",
+      imagen: "https://diariodegranada.es/wp-content/uploads/2025/10/Nacimientos-de-madres-adolescentes-en-Espana-caen-casi-40-en-1024x578.jpg", alt: "Imagen ilustrativa sobre embarazo infantil en México" },
+    { region: "mexico", numero: "Meta 2030",
+      texto: "La estrategia nacional ENAPEA busca reducir a la mitad la tasa de fecundidad de adolescentes de 15 a 19 años y llegar a cero nacimientos en niñas de 10 a 14 años.",
+      fuente: "Expansión", enlace: "https://politica.expansion.mx/mexico/2024/11/07/mas-de-100-000-nacimientos-fueron-de-madres-ninas-y-adolescentes-en-2023",
+      imagen: "https://tse1.mm.bing.net/th/id/OIP.LKlAXfAJdUa8Mf3HW0ra8wHaJQ?r=0&pid=Api&h=220&P=0", alt: "Imagen ilustrativa sobre la estrategia ENAPEA" },
+    { region: "villavictoria", numero: "402",
+      texto: "nacimientos de madres adolescentes de 10 a 19 años se registraron en Villa Victoria en 2023. De ellos, 7 correspondieron a niñas menores de 15 años y 395 a adolescentes de 15 a 19 años.",
+      fuente: "COESPO, Embarazo Adolescente 2023",
+      enlace: "https://coespo.edomex.gob.mx/sites/coespo.edomex.gob.mx/files/files/PDF/Embarazo_Adolescente_2023%20digital%20%281%29.pdf",
+      imagen: "https://tse4.mm.bing.net/th/id/OIP.ITiMdwp1eAdgf-3GeqYgDwHaE7?r=0&pid=Api&h=220&P=0", alt: "Embarazo adolescente" },
+    { region: "villavictoria", numero: "17.75%",
+      texto: "Los nacimientos de madres adolescentes representaron el 17.75% del total de nacimientos registrados en el municipio, de acuerdo con la tabla municipal de COESPO para 2023.",
+      fuente: "COESPO, Embarazo Adolescente 2023",
+      enlace: "https://coespo.edomex.gob.mx/sites/coespo.edomex.gob.mx/files/files/PDF/Embarazo_Adolescente_2023%20digital%20%281%29.pdf",
+      imagen: "https://tse2.mm.bing.net/th/id/OIP.Zu1eFMAM9cx7-Y0-EyhKCgHaHa?r=0&pid=Api&h=220&P=0", alt: "Educación sexual" },
+    { region: "villavictoria", numero: "1.6",
+      texto: "nacimientos por cada 1,000 mujeres de 12 a 14 años, según el diagnóstico municipal con información de 2020. Es importante indicar el año porque no es una cifra actualizada a 2026.",
+      fuente: "Plan de Desarrollo Municipal 2022–2024",
+      enlace: "https://copladem.edomex.gob.mx/sites/copladem.edomex.gob.mx/files/files/pdf/Planes%20y%20programas/Mpales-2022-2024/Villa_Victoria%20_2022_2024.pdf",
+      imagen: "https://tse1.mm.bing.net/th/id/OIP.tSFoUQP5-K51L16pQuSj6AHaEP?r=0&pid=Api&h=220&P=0", alt: "Grupo de adolescentes" },
+    { region: "villavictoria", numero: "129",
+      texto: "nacimientos por cada 1,000 mujeres de 15 a 19 años en 2020, según el mismo diagnóstico municipal. Es una tasa de fecundidad, no el porcentaje de adolescentes embarazadas.",
+      fuente: "Plan de Desarrollo Municipal 2022–2024",
+      enlace: "https://copladem.edomex.gob.mx/sites/copladem.edomex.gob.mx/files/files/pdf/Planes%20y%20programas/Mpales-2022-2024/Villa_Victoria%20_2022_2024.pdf",
+      imagen: "https://tvazteca.brightspotcdn.com/dims4/default/4b1985e/2147483647/strip/true/crop/1600x900+0+0/resize/928x522!/format/jpg/quality/80/?url=http:%2F%2Ftv-azteca-brightspot.s3.amazonaws.com%2Fca%2Ff4%2Ffaed26474cbdb097335b174ce7c7%2Fnacimientos-en-mexico-2023-mujeres-tasa-de-natalidaad-2.jpg", alt: "Salud sexual" }
+  ];
+
+  const REGIONES = [
+    { id: "todos", nombre: "Todos" },
+    { id: "mundo", nombre: "🌍 Mundo" },
+    { id: "latam", nombre: "🌎 América Latina" },
+    { id: "mexico", nombre: "🇲🇽 México" },
+    { id: "villavictoria", nombre: "🏘️ Villa Victoria" }
+  ];
+  const ETIQUETA = { mundo: "Mundo", latam: "América Latina", mexico: "México", villavictoria: "Villa Victoria" };
+
+  const zonaTarjetas = document.getElementById("tarjetas");
+  const zonaFiltros = document.getElementById("filtros");
+  const zonaVV = document.getElementById("villa-victoria");
+
+  // 3. Dibujar las tarjetas de la región elegida
+  function dibujar(region) {
+    zonaTarjetas.replaceChildren();
+    zonaVV.hidden = region !== "villavictoria";
+    DATOS.filter(function (d) { return region === "todos" || d.region === region; }).forEach(function (d) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "tarjeta c-" + d.region;
+
+      // Espacio de la imagen (el recuadro siempre se muestra; si la imagen no existe, solo se esconde la imagen)
+      const cajaImagen = document.createElement("div");
+      cajaImagen.className = "imagen";
+      if (d.imagen) {
+        const imagen = document.createElement("img");
+        imagen.src = d.imagen;
+        imagen.alt = d.alt;
+        imagen.referrerPolicy = "no-referrer";   // evita que algunos sitios bloqueen la imagen
+        imagen.addEventListener("error", function () { imagen.style.display = "none"; });
+        cajaImagen.append(imagen);
+      }
+
+      const etiqueta = document.createElement("div");
+      etiqueta.className = "etiqueta";
+      etiqueta.textContent = ETIQUETA[d.region];
+
+      const numero = document.createElement("div");
+      numero.className = "numero";
+      numero.textContent = d.numero;
+
+      const texto = document.createElement("div");
+      texto.className = "texto";
+      texto.textContent = d.texto;
+
+      const fuente = document.createElement("div");
+      fuente.className = "fuente";
+      fuente.append("Fuente: ");
+      const enlace = document.createElement("a");
+      enlace.href = d.enlace;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = d.fuente;
+      fuente.append(enlace);
+
+      tarjeta.append(cajaImagen, etiqueta, numero, texto, fuente);
+      zonaTarjetas.append(tarjeta);
+    });
+  }
+
+  // 4. Botones de filtro
+  REGIONES.forEach(function (r) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "filtro";
+    boton.textContent = r.nombre;
+    boton.setAttribute("aria-pressed", r.id === "todos" ? "true" : "false");
+    boton.addEventListener("click", function () {
+      zonaFiltros.querySelectorAll(".filtro").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      boton.setAttribute("aria-pressed", "true");
+      dibujar(r.id);
+    });
+    zonaFiltros.append(boton);
+  });
+
+  dibujar("todos");
+</script>
+</body>
+</html>

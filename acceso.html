@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso · Edu-sex</title>
+<style>
+  :root{--fondo:#fff1f6;--texto:#2a1860;--morado:#6d4bd8;--morado-osc:#2a1860;--lila:#b79bff}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+  body{background:var(--fondo);color:var(--texto);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .tarjeta{width:100%;max-width:420px;background:#fff;border-radius:32px;padding:28px 26px;box-shadow:0 10px 0 rgba(109,75,216,.15)}
+  h1{font-size:1.6rem;font-weight:900;text-align:center}
+  .sub{text-align:center;font-weight:600;margin:4px 0 18px}
+  .pestanas{display:flex;gap:8px;margin-bottom:18px}
+  .pestanas button{flex:1;padding:10px;border:none;border-radius:999px;background:#f1e9ff;color:var(--morado-osc);font-weight:800;cursor:pointer}
+  .pestanas button.activa{background:var(--morado);color:#fff}
+  label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 4px}
+  input,select{width:100%;padding:11px 14px;border:2px solid #e6d9ff;border-radius:16px;font-size:1rem}
+  input:focus,select:focus{outline:3px solid var(--lila)}
+  .enviar{width:100%;margin-top:20px;padding:13px;border:none;border-radius:999px;background:var(--morado);color:#fff;font-weight:900;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 var(--morado-osc)}
+  .enviar:disabled{opacity:.6;cursor:wait}
+  .mensaje{margin-top:14px;text-align:center;font-weight:700;min-height:1.2em}
+  .volver{display:block;text-align:center;margin-top:14px;color:var(--morado);font-weight:700}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+
+<div class="tarjeta">
+  <h1>🌸 Edu-sex</h1>
+  <p class="sub">Entra o crea tu cuenta</p>
+
+  <div class="pestanas">
+    <button type="button" id="btnCrear" class="activa">Crear cuenta</button>
+    <button type="button" id="btnEntrar">Iniciar sesión</button>
+  </div>
+
+  <!-- CREAR CUENTA -->
+  <form id="formCrear">
+    <label for="nombre">Nombre de usuario</label>
+    <input id="nombre" type="text" required>
+
+    <label for="correoCrear">Correo</label>
+    <input id="correoCrear" type="email" required>
+
+    <label for="claveCrear">Contraseña (mínimo 6 caracteres)</label>
+    <input id="claveCrear" type="password" minlength="6" required>
+
+    <label for="rol">Tipo de cuenta</label>
+    <select id="rol">
+      <option value="usuario">Usuario</option>
+      <option value="admin">Administrador</option>
+    </select>
+
+    <div id="campoCodigo" class="oculto">
+      <label for="codigoAdmin">Código de administrador</label>
+      <input id="codigoAdmin" type="password">
+    </div>
+
+    <button class="enviar" type="submit">Crear cuenta</button>
+  </form>
+
+  <!-- INICIAR SESIÓN -->
+  <form id="formEntrar" class="oculto">
+    <label for="correoEntrar">Correo</label>
+    <input id="correoEntrar" type="email" required>
+
+    <label for="claveEntrar">Contraseña</label>
+    <input id="claveEntrar" type="password" required>
+
+    <button class="enviar" type="submit">Entrar</button>
+  </form>
+
+  <p class="mensaje" id="mensaje"></p>
+  <a class="volver" href="index.html">← Volver al inicio</a>
+</div>
+
+<!-- 1º la librería de Supabase, 2º comun.js (el orden importa) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="comun.js"></script>
+
+<script>
+  var formCrear   = document.getElementById("formCrear");
+  var formEntrar  = document.getElementById("formEntrar");
+  var btnCrear    = document.getElementById("btnCrear");
+  var btnEntrar   = document.getElementById("btnEntrar");
+  var campoCodigo = document.getElementById("campoCodigo");
+  var mensaje     = document.getElementById("mensaje");
+
+  // ===== Cambiar entre "Crear cuenta" e "Iniciar sesión" =====
+  function mostrar(cual) {
+    var crear = (cual === "crear");
+    formCrear.classList.toggle("oculto", !crear);
+    formEntrar.classList.toggle("oculto", crear);
+    btnCrear.classList.toggle("activa", crear);
+    btnEntrar.classList.toggle("activa", !crear);
+    mensaje.textContent = "";
+  }
+
+  btnCrear.onclick  = function () { mostrar("crear"); };
+  btnEntrar.onclick = function () { mostrar("entrar"); };
+
+  // Solo muestra el campo del código si elige "Administrador"
+  document.getElementById("rol").onchange = function () {
+    campoCodigo.classList.toggle("oculto", this.value !== "admin");
+  };
+
+  // ===== Ayudas =====
+
+  // Traduce los errores de Supabase a mensajes fáciles
+  function traducir(msg) {
+    if (msg.indexOf("Database error") !== -1) return "revisa el código de administrador.";
+    if (msg.indexOf("already registered") !== -1) return "ese correo ya tiene una cuenta.";
+    if (msg.indexOf("Password should be") !== -1) return "la contraseña debe tener mínimo 6 caracteres.";
+    return msg;
+  }
+
+  // Guarda quién entró, para que comun.js lo reconozca en las otras páginas
+  function guardarSesion(nombre, rol) {
+    localStorage.setItem("tp_sesion",
+      JSON.stringify({ usuario: nombre, rol: rol, supabase: true }));
+  }
+
+  // A dónde va cada rol
+  function irAlInicio(rol) {
+    location.href = (rol === "admin")
+      ? "administradores/bienvenidaadmin.html"
+      : "usuarios/bienvenidausuario.html";
+  }
+
+  // ¿Hay conexión con Supabase?
+  function hayConexion() {
+    if (window.TP && TP.db) return true;
+    mensaje.textContent = "No hay conexión con Supabase. Revisa comun.js y la librería.";
+    return false;
+  }
+
+  // ===== CREAR CUENTA =====
+  formCrear.addEventListener("submit", async function (e) {
+    e.preventDefault();                       // evita que la página se recargue
+    if (!hayConexion()) return;
+
+    var rol = document.getElementById("rol").value;
+    var codigo = document.getElementById("codigoAdmin").value;
+    var nombre = document.getElementById("nombre").value.trim();
+
+    if (rol === "admin" && codigo === "") {
+      mensaje.textContent = "Escribe el código de administrador.";
+      return;
+    }
+
+    mensaje.textContent = "Creando cuenta...";
+
+    var resultado = await TP.db.auth.signUp({
+      email: document.getElementById("correoCrear").value.trim(),
+      password: document.getElementById("claveCrear").value,
+      options: {
+        data: {                               // estos datos los lee el trigger de la base de datos
+          nombre: nombre,
+          rol: rol,
+          codigo_admin: codigo
+        }
+      }
+    });
+
+    if (resultado.error) {
+      mensaje.textContent = "No se pudo crear la cuenta: " + traducir(resultado.error.message);
+      return;
+    }
+
+    // Si no devolvió sesión, entramos directamente con el correo y la contraseña
+    if (!resultado.data.session) {
+      var entrada = await TP.db.auth.signInWithPassword({
+        email: document.getElementById("correoCrear").value.trim(),
+        password: document.getElementById("claveCrear").value
+      });
+
+      if (entrada.error) {
+        mensaje.textContent = "Cuenta creada, pero no se pudo iniciar sesión. Ve a Iniciar sesión.";
+        return;
+      }
+    }
+
+    guardarSesion(nombre, rol);
+    irAlInicio(rol);
+  });
+
+  // ===== INICIAR SESIÓN =====
+  formEntrar.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!hayConexion()) return;
+
+    mensaje.textContent = "Entrando...";
+
+    var r = await TP.db.auth.signInWithPassword({
+      email: document.getElementById("correoEntrar").value.trim(),
+      password: document.getElementById("claveEntrar").value
+    });
+
+    if (r.error) {
+      mensaje.textContent = (r.error.message.indexOf("not confirmed") !== -1)
+        ? "Primero confirma tu correo."
+        : "Correo o contraseña incorrectos.";
+      return;
+    }
+
+    // Busca el nombre y el rol de esta persona en la tabla perfiles
+    var perfil = await TP.db.from("perfiles")
+      .select("nombre, rol")
+      .eq("id", r.data.user.id)
+      .single();
+
+    if (perfil.error) {
+      mensaje.textContent = "No se encontró tu perfil: " + perfil.error.message;
+      return;
+    }
+
+    guardarSesion(perfil.data.nombre, perfil.data.rol);
+    irAlInicio(perfil.data.rol);
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Información</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:1000px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 6px;color:#2b2f8f;font-size:1.25rem}
+  .seccion{margin-top:34px}
+  .seccion > p{margin:0 0 16px;line-height:1.6}
+
+  /* Portada */
+  .portada{display:flex;align-items:center;gap:24px;background:linear-gradient(135deg,#fde0e2,#e6d9f2 55%,#dbeaf8);border:2px solid #e3d3ee;border-radius:26px;padding:26px 28px;margin:18px 0 8px}
+  .portada .texto{flex:1;line-height:1.65}
+  .portada .texto strong{color:#5a4a78;font-size:1.15rem}
+  .portada svg{width:200px;height:auto;flex-shrink:0}
+  .botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;text-decoration:none}
+  .btn:hover{background:#bba6e2}
+  .btn.blanco{background:#fff;border:2px solid #e3d3ee}
+
+  .intro{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:20px 22px;margin-bottom:20px;line-height:1.7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+  .tarjeta{border:2px solid #e3d3ee;border-radius:22px;padding:22px}
+  .tarjeta .icono{width:84px;height:84px;overflow:hidden;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:2rem}
+  .icono:empty{border:2px dashed #b9a6d6;color:#5a4a78;font-size:.75rem;align-items:center;justify-content:center}
+  .icono:empty::before{content:"Imagen"}
+  .icono img{width:100%;height:100%;object-fit:cover}
+  .tarjeta h3{margin:0 0 10px;text-align:center;color:#5a4a78;font-size:1.1rem}
+  .tarjeta p{margin:0;line-height:1.6;font-size:.95rem}
+  .c1{background:#fde0e2}.c2{background:#dbeaf8}.c3{background:#e6d9f2}.c4{background:#fcebd6}
+
+  /* Mitos y realidades */
+  details{background:#fff;border:2px solid #e3d3ee;border-radius:18px;margin-bottom:12px;overflow:hidden}
+  details[open]{background:#fffafd}
+  summary{padding:14px 18px;cursor:pointer;font-weight:700;color:#5a4a78;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.3rem;line-height:1}
+  details[open] summary::after{content:"−"}
+  details p{margin:0;padding:0 18px 16px;line-height:1.55}
+  .etiqueta{display:inline-block;padding:2px 10px;border-radius:10px;background:#fde0e2;font-size:.8rem;font-weight:700;margin-right:6px}
+
+  /* Pasos */
+  .pasos{counter-reset:paso}
+  .paso{position:relative;padding-top:34px}
+  .paso::before{counter-increment:paso;content:counter(paso);position:absolute;top:-14px;left:20px;width:34px;height:34px;border-radius:50%;background:#5a4a78;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* Dato y ayuda */
+  .dato{display:flex;align-items:center;gap:18px;background:#fcebd6;border:2px solid #f0d9b8;border-radius:22px;padding:18px 22px;line-height:1.55}
+  .dato .num{font-size:2.4rem;font-weight:700;color:#5a4a78;white-space:nowrap}
+  .ayuda{background:#e6d9f2;border-radius:22px;padding:20px 24px;line-height:1.6}
+  .ayuda h3{margin:0 0 8px;color:#5a4a78}
+
+  a:focus-visible,summary:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (prefers-reduced-motion:no-preference){
+    .tarjeta{transition:transform .25s ease,box-shadow .25s ease}
+    .tarjeta:hover{transform:translateY(-4px);box-shadow:0 6px 12px rgba(0,0,0,.06)}
+  }
+  @media (max-width:760px){
+    body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}
+    main{padding:22px 16px}.portada{flex-direction:column-reverse;text-align:center}.portada svg{width:160px}.botones{justify-content:center}.dato{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>ℹ️ Información</h1>
+    <h2>Entender para decidir con calma</h2>
+
+    <!-- Portada con ilustración -->
+    <section class="portada">
+      <div class="texto">
+        <strong>Informarte es cuidarte.</strong><br>
+        Aquí encuentras información clara y sin juicios sobre el embarazo adolescente: por qué ocurre, qué es verdad y qué es mito, y cómo prevenirlo.
+        <div class="botones">
+          <a class="btn" href="chatbot.html">🤖 Preguntarle al chatbot</a>
+          <a class="btn blanco" href="datos_cifras.html">🔢 Ver datos y cifras</a>
+        </div>
+      </div>
+      <svg viewBox="0 0 200 170" role="img" aria-label="Ilustración de un libro abierto con un corazón y un escudo">
+        <circle cx="100" cy="88" r="76" fill="#fff" opacity=".6"/>
+        <circle cx="38" cy="36" r="9" fill="#fde0e2"/>
+        <circle cx="168" cy="48" r="6" fill="#dbeaf8"/>
+        <circle cx="176" cy="124" r="10" fill="#fcebd6"/>
+        <path d="M100 66 C78 52 48 56 40 62 L40 126 C52 120 80 120 100 134 Z" fill="#e6d9f2" stroke="#5a4a78" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M100 66 C122 52 152 56 160 62 L160 126 C148 120 120 120 100 134 Z" fill="#dbeaf8" stroke="#5a4a78" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M100 66 L100 134" stroke="#5a4a78" stroke-width="3"/>
+        <path d="M54 80 L88 86 M54 94 L88 100 M54 108 L80 112" stroke="#5a4a78" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+        <path d="M112 86 L146 80 M112 100 L146 94" stroke="#5a4a78" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+        <path d="M100 52 C100 40 82 38 82 50 C82 60 100 70 100 70 C100 70 118 60 118 50 C118 38 100 40 100 52 Z" fill="#f08aa6" stroke="#5a4a78" stroke-width="3" stroke-linejoin="round" transform="translate(0,-14)"/>
+        <path d="M150 112 L150 140 C150 152 138 160 130 164 C122 160 110 152 110 140 L110 112 Z" fill="#fff" stroke="#5a4a78" stroke-width="3" stroke-linejoin="round" transform="translate(16,-2) scale(.8)"/>
+        <path d="M121 132 L128 139 L141 124" fill="none" stroke="#5a4a78" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,4)"/>
+      </svg>
+    </section>
+
+    <!-- Causas -->
+    <section class="seccion">
+      <h2>¿Cuáles son las causas del embarazo adolescente?</h2>
+      <div class="intro">El embarazo no ocurre por casualidad. Existen situaciones que influyen y a veces se combinan. No hay una sola causa, sino varios factores que pueden sumarse:</div>
+      <div class="grid">
+        <div class="tarjeta c1"><div class="icono" data-img="educacion"></div><h3>Falta de educación</h3>
+          <p>La desinformación aumenta el riesgo de un embarazo no planeado. Cuando no se cuenta con información clara y completa, es más fácil tomar decisiones sin conocer todas las consecuencias.</p></div>
+        <div class="tarjeta c2"><div class="icono" data-img="anticonceptivos"></div><h3>Uso incorrecto de anticonceptivos</h3>
+          <p>Muchas veces no se utilizan correctamente o de forma constante. La confusión sobre cómo funcionan los métodos anticonceptivos reduce su efectividad y aumenta la probabilidad de embarazo.</p></div>
+        <div class="tarjeta c3"><div class="icono" data-img="familia"></div><h3>Contexto familiar</h3>
+          <p>La falta de comunicación en casa es un factor importante. Cuando no hay confianza para hablar sobre sexualidad, salud y derechos, las dudas se resuelven con información poco confiable o tardía.</p></div>
+        <div class="tarjeta c4"><div class="icono" data-img="redes"></div><h3>Desinformación en redes</h3>
+          <p>La exposición a contenidos que romantizan la maternidad temprana o presentan información errónea influye en las decisiones, generando expectativas que no se ajustan a la realidad.</p></div>
+      </div>
+    </section>
+
+    <!-- Dato -->
+    <section class="seccion">
+      <div class="dato">
+        <div class="num">13%</div>
+        <div>de los nacimientos registrados en México en 2023 fueron de madres de 15 a 19 años (INEGI). <a href="datos_cifras.html">Ver más datos y fuentes</a>.</div>
+      </div>
+    </section>
+
+    <!-- Mitos y realidades -->
+    <section class="seccion">
+      <h2>Mitos y realidades</h2>
+      <p>Toca cada frase para ver si es cierta.</p>
+      <details><summary>“No puedo embarazarme la primera vez.”</summary>
+        <p><span class="etiqueta">Mito</span>Sí se puede quedar embarazada desde la primera relación si no se usa un método anticonceptivo o si se usa mal.</p></details>
+      <details><summary>“Si él se retira a tiempo, no pasa nada.”</summary>
+        <p><span class="etiqueta">Mito</span>Antes de terminar ya puede salir líquido con espermatozoides, así que falla mucho. Tampoco protege de infecciones.</p></details>
+      <details><summary>“Durante la regla no me puedo embarazar.”</summary>
+        <p><span class="etiqueta">Mito</span>Es menos probable, pero sí es posible, sobre todo si tus ciclos son irregulares.</p></details>
+      <details><summary>“La pastilla de emergencia sirve como método de todos los días.”</summary>
+        <p><span class="etiqueta">Mito</span>Es solo para emergencias. No protege de infecciones de transmisión sexual y no es un método para usar siempre.</p></details>
+      <details><summary>“Cuidarse es responsabilidad solo de ella.”</summary>
+        <p><span class="etiqueta">Mito</span>La responsabilidad es de ambas personas. Hablar de cómo cuidarse antes de una relación es parte de decidir con respeto.</p></details>
+      <details><summary>“El condón también protege de infecciones.”</summary>
+        <p><span class="etiqueta" style="background:#dbeaf8">Realidad</span>Es el único método común que, además de ayudar a evitar el embarazo, protege de infecciones de transmisión sexual.</p></details>
+    </section>
+
+    <!-- Cómo prevenir -->
+    <section class="seccion">
+      <h2>¿Cómo se puede prevenir?</h2>
+      <p>Prevenir no es una sola acción: son pasos que se apoyan entre sí.</p>
+      <div class="grid pasos">
+        <div class="tarjeta paso c3"><div class="icono" data-img="informate"></div><h3>Infórmate</h3>
+          <p>Usa fuentes confiables y pregunta tus dudas. Aquí puedes empezar con el chatbot.</p></div>
+        <div class="tarjeta paso c4"><div class="icono" data-img="metodo"></div><h3>Elige un método</h3>
+          <p>Hay varios métodos anticonceptivos. En un centro de salud te ayudan a elegir el que más te conviene.</p></div>
+        <div class="tarjeta paso c1"><div class="icono" data-img="hablar"></div><h3>Habla con confianza</h3>
+          <p>Platica con una persona adulta de confianza, con tu orientadora o con personal de salud.</p></div>
+        <div class="tarjeta paso c2"><div class="icono" data-img="revision"></div><h3>Ve a revisión</h3>
+          <p>Acudir a un centro de salud te da orientación, sin juicios, y es un derecho.</p></div>
+      </div>
+    </section>
+
+    <!-- Ayuda -->
+    <section class="seccion">
+      <div class="ayuda">
+        <h3>💜 No estás sola ni solo</h3>
+        Si tienes dudas, miedo o crees que podrías estar embarazada, habla con una persona adulta de confianza o ve a un centro de salud. Si estás en peligro o sufriste violencia, llama al <strong>911</strong>.
+        <div class="botones">
+          <a class="btn" href="chatbot.html">🤖 Hablar con el chatbot</a>
+          <a class="btn blanco" href="ayuda.html">❓ Ir a Ayuda</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  const sesion = TP.entrar();
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // PEGA AQUÍ LOS ENLACES DE TUS IMÁGENES (entre las comillas). Si dejas uno vacío, se queda el espacio con la palabra "Imagen".
+  const IMAGENES = {
+    educacion:       "https://i.pinimg.com/736x/98/69/39/986939329ff423418de06f2decb1e74f.jpg",   // Causas: Falta de educación
+    anticonceptivos: "https://i.pinimg.com/736x/23/1c/5f/231c5f6a1941ab9db82f9833b439df95.jpg",   // Causas: Uso incorrecto de anticonceptivos
+    familia:         "https://i.pinimg.com/736x/45/58/8e/45588e324778df9cc0f23e2f9e7ebf71.jpg",   // Causas: Contexto familiar
+    redes:           "https://i.pinimg.com/1200x/b5/f1/70/b5f1706a008bf948ae6675671f092a62.jpg",   // Causas: Desinformación en redes
+    informate:       "https://i.pinimg.com/736x/65/5c/37/655c3747ca6633866b8741535d7b7a16.jpg",   // Prevención: Infórmate
+    metodo:          "https://i.pinimg.com/1200x/de/2f/d6/de2fd6d9cdfdf674fcb85032e149a2cf.jpg",   // Prevención: Elige un método
+    hablar:          "https://i.pinimg.com/236x/81/54/b1/8154b14eea2e4180be3e96b857122519.jpg",   // Prevención: Habla con confianza
+    revision:        "https://i.pinimg.com/1200x/a4/1b/99/a41b9924fe71b1ea7407a40db95dea5b.jpg"    // Prevención: Ve a revisión
+  };
+  document.querySelectorAll(".icono[data-img]").forEach(function (caja) {
+    const enlace = IMAGENES[caja.dataset.img];
+    if (!enlace) return;
+    const img = document.createElement("img");
+    img.src = enlace;
+    img.alt = "";
+    caja.append(img);
+  });
+</script>
+</body>
+</html>

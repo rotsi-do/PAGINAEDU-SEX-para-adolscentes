@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot de administración</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 18px;color:#2b2f8f;font-size:1.25rem}
+
+  .chat{width:100%;max-width:760px;height:min(640px,calc(100vh - 170px));min-height:420px;background:#fff;border:2px solid #e3d3ee;border-radius:22px;box-shadow:0 6px 18px rgba(155,139,212,.18);display:flex;flex-direction:column;overflow:hidden}
+  .encabezado{background:#e6d9f2;color:#5a4a78;padding:14px 18px;font-weight:700}
+  .mensajes{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .mensaje{max-width:82%;padding:10px 14px;border-radius:18px;font-size:.93rem;line-height:1.5;white-space:pre-line}
+  .bot{background:#e6d9f2;color:#3b2f57;align-self:flex-start;border-bottom-left-radius:4px}
+  .usuario{background:#dbeaf8;color:#4a3f5c;align-self:flex-end;border-bottom-right-radius:4px}
+  .enlace{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;text-decoration:none}
+  .enlace:hover{background:#bba6e2}
+
+  .opciones{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;max-height:130px;overflow-y:auto}
+  .opcion{background:#fff;color:#5a4a78;border:2px solid #e3d3ee;padding:6px 12px;border-radius:15px;cursor:pointer;font:inherit;font-size:.82rem;text-align:left}
+  .opcion:hover{background:#dbeaf8}
+
+  .entrada{display:flex;padding:10px;border-top:2px solid #e3d3ee;background:#fffafd}
+  .entrada input{flex:1;padding:10px 14px;border:2px solid #e3d3ee;border-radius:20px;font:inherit;color:#4a3f5c;background:#fff}
+  .entrada button{margin-left:8px;padding:10px 16px;border:0;border-radius:20px;background:#c9b6ea;color:#3b2f57;font:inherit;font-weight:700;cursor:pointer}
+  .entrada button:hover{background:#bba6e2}
+  .aviso{max-width:760px;font-size:.8rem;margin-top:12px}
+
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>🤖 Chatbot</h1>
+    <h2>Asistente para administradores</h2>
+
+    <div class="chat">
+      <div class="encabezado">🛠️ Asistente de administración</div>
+      <div class="mensajes" id="mensajes" role="log" aria-live="polite"></div>
+      <div class="opciones" id="opciones"></div>
+      <form class="entrada" id="formulario">
+        <input type="text" id="entrada" placeholder="Escribe tu pregunta..." autocomplete="off" maxlength="200" required aria-label="Tu pregunta">
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+    <p class="aviso">Este asistente explica cómo funciona esta página. No escribas datos personales de usuarios en el chat.</p>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Solo entran administradores (y se dibuja el menú)
+  const sesion = TP.entrar({ admin: true });
+  if (!sesion) throw 0;
+  TP.menu();
+
+  const mensajes = document.getElementById("mensajes");
+  const formulario = document.getElementById("formulario");
+  const entrada = document.getElementById("entrada");
+
+  // 2. Preguntas y respuestas. "claves" son palabras que el bot busca (en minúsculas y sin acentos).
+  //    Para agregar una, copia un bloque y cámbialo.
+  const FAQ = [
+    { pregunta: "¿Qué puedo hacer en cada sección?",
+      claves: ["que puedo hacer", "secciones", "menu", "para que sirve", "funciones"],
+      respuesta: "Tu menú tiene:\n• Inicio: resumen de usuarios y accesos rápidos.\n• Usuarios registrados: lista de cuentas y botón para eliminar.\n• Estadísticas: uso de la página.\n• Datos y cifras: información de fuentes oficiales.\n• Chatbot: este asistente.\n• Ayuda: preguntas frecuentes.\n• Configuración y Desarrolladores." },
+    { pregunta: "¿Cómo encuentro a un usuario?",
+      claves: ["encontrar", "buscar", "busco", "localizar", "donde esta", "ctrl"],
+      respuesta: "Entra a \"Usuarios registrados\": ahí está la tabla con usuario, rol y fecha de registro. Por ahora no tiene buscador; si la lista es larga, presiona Ctrl + F (en Mac, Cmd + F) y escribe el nombre." },
+    { pregunta: "No veo a una persona que sí se registró",
+      claves: ["no aparece", "no veo", "no sale", "falta", "otro navegador", "desaparec"],
+      respuesta: "Las cuentas se guardan en el navegador de cada computadora. Si la persona se registró en otro navegador, otro dispositivo o en modo incógnito, no aparece en tu lista. Revisa que estés en el mismo navegador donde se hizo el registro." },
+    { pregunta: "¿Cómo elimino una cuenta?",
+      claves: ["eliminar", "borrar cuenta", "borrar usuario", "quitar", "dar de baja"],
+      respuesta: "En \"Usuarios registrados\" presiona \"Eliminar\" en la fila de esa cuenta y confirma. No puedes eliminar tu propia cuenta. Si la persona tenía la sesión abierta, se le cierra cuando cambie de página." },
+    { pregunta: "Un usuario olvidó su contraseña",
+      claves: ["contrasena", "olvido", "clave", "recuperar"],
+      respuesta: "La página no tiene recuperación de contraseña. Elimina su cuenta en \"Usuarios registrados\" y pídele que cree una nueva con el mismo usuario desde la página de registro." },
+    { pregunta: "¿Cuántos usuarios hay y quién llegó hace poco?",
+      claves: ["cuantos", "total", "nuevos", "reciente", "registros hoy", "ultimos"],
+      respuesta: "En \"Inicio\" aparecen las tarjetas con usuarios registrados, administradores y registros de hoy, más las 5 cuentas más recientes. En \"Usuarios registrados\" ves el total y la lista completa." },
+    { pregunta: "¿Cómo creo otro administrador?",
+      claves: ["crear admin", "nuevo admin", "otro admin", "administrador nuevo", "hacer admin", "crear administrador"],
+      respuesta: "Por ahora la página no tiene esa opción. El rol se define al registrar la cuenta, así que un administrador nuevo se crea desde el código de la página, no desde estas pantallas." },
+    { pregunta: "¿De dónde salen los números de Estadísticas?",
+      claves: ["de donde", "como se calculan", "visitas", "estadistica", "numeros"],
+      respuesta: "Se calculan con lo que pasa en este navegador: las visitas se suman cuando una persona con rol usuario abre una página, y los temas cuando el chatbot de usuarios responde. Las visitas de administradores no se cuentan." },
+    { pregunta: "¿Para qué sirven los datos de ejemplo?",
+      claves: ["ejemplo", "borrar datos", "seguimiento", "demo", "reiniciar"],
+      respuesta: "En Estadísticas, \"Cargar datos de ejemplo\" llena las gráficas con números inventados para que veas cómo se ven (reemplaza los datos de seguimiento). \"Borrar datos de seguimiento\" las deja en cero. Los dos piden confirmación." },
+    { pregunta: "¿Por qué las gráficas están en cero?",
+      claves: ["en cero", "vacia", "sin datos", "no hay visitas", "cero", "grafica"],
+      respuesta: "Porque todavía no hay visitas registradas en este navegador. Aparecen datos cuando personas con rol usuario usan la página, o si cargas los datos de ejemplo." },
+    { pregunta: "¿Qué tan segura es la página?",
+      claves: ["seguro", "seguridad", "hackear", "navegador", "localstorage", "proteg"],
+      respuesta: "Sirve para un proyecto escolar o de prueba. Las cuentas y contraseñas se guardan en el navegador y alguien con conocimientos técnicos podría modificarlas. Para publicarla de verdad hace falta un servidor con base de datos." },
+    { pregunta: "¿Qué debo cuidar como administrador?",
+      claves: ["privacidad", "datos personales", "menor", "confidencial", "compartir", "cuidar"],
+      respuesta: "Estás viendo información de personas, algunas pueden ser menores de edad. No compartas capturas de la lista de usuarios, no uses sus datos fuera de la página y no pidas a nadie su contraseña." },
+    { pregunta: "Una persona está en riesgo, ¿qué hago?",
+      claves: ["riesgo", "peligro", "violencia", "urgente", "911", "emergencia"],
+      respuesta: "Oriéntala a llamar al 911 o a acudir a un servicio de urgencias, y a hablar con una persona adulta de confianza. No guardes ni compartas sus datos personales fuera de la página." },
+    { pregunta: "¿Cómo cierro sesión?",
+      claves: ["cerrar sesion", "salir", "logout"],
+      respuesta: "Presiona \"Cerrar sesión\" al final del menú de la izquierda. Hazlo siempre si usas una computadora compartida." }
+  ];
+
+  const EXTRAS = {
+    "hola": "¡Hola! ¿En qué te puedo ayudar? Elige una pregunta o escribe la tuya.",
+    "gracias": "¡Con gusto! Si tienes otra duda, aquí estoy."
+  };
+
+  // 3. Agregar un mensaje (textContent evita meter HTML por accidente)
+  function agregar(texto, clase) {
+    const burbuja = document.createElement("div");
+    burbuja.className = "mensaje " + clase;
+    burbuja.textContent = texto;
+    mensajes.append(burbuja);
+    mensajes.scrollTop = mensajes.scrollHeight;
+    return burbuja;
+  }
+
+  function limpiar(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // 4. Cuando no encuentra respuesta: manda a la página de Ayuda del admin
+  function sinRespuesta() {
+    const burbuja = agregar("No encontré una respuesta a eso. Prueba con otras palabras, elige una de las preguntas de abajo o revisa la página de Ayuda.", "bot");
+    const enlace = document.createElement("a");
+    enlace.className = "enlace";
+    enlace.href = "ayuda.html";
+    enlace.textContent = "Ir a Ayuda";
+    burbuja.append(document.createElement("br"), enlace);
+    mensajes.scrollTop = mensajes.scrollHeight;
+  }
+
+  // 5. Buscar la respuesta: gana la pregunta con más palabras clave encontradas
+  function responder(texto) {
+    const limpio = limpiar(texto);
+    setTimeout(function () {
+      let mejor = null, puntos = 0;
+      FAQ.forEach(function (item) {
+        const p = item.claves.filter(function (c) { return limpio.includes(c); }).length;
+        if (p > puntos) { puntos = p; mejor = item; }
+      });
+      if (mejor) { agregar(mejor.respuesta, "bot"); return; }
+      for (const clave in EXTRAS) {
+        if (limpio.includes(clave)) { agregar(EXTRAS[clave], "bot"); return; }
+      }
+      sinRespuesta();
+    }, 400);
+  }
+
+  formulario.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const texto = entrada.value.trim();
+    if (!texto) return;
+    agregar(texto, "usuario");
+    entrada.value = "";
+    responder(texto);
+  });
+
+  // 6. Botones de preguntas rápidas: responden directo
+  const zonaOpciones = document.getElementById("opciones");
+  FAQ.forEach(function (item) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "opcion";
+    boton.textContent = item.pregunta;
+    boton.addEventListener("click", function () {
+      agregar(item.pregunta, "usuario");
+      setTimeout(function () { agregar(item.respuesta, "bot"); }, 400);
+    });
+    zonaOpciones.append(boton);
+  });
+
+  // 7. Bienvenida
+  agregar("¡Hola, " + sesion.usuario + "! Soy el asistente de administración. Elige una pregunta o escribe la tuya.", "bot");
+</script>
+</body>
+</html>

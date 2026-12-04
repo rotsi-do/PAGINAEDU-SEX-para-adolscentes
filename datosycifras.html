@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos y cifras</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0;max-width:1000px}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 18px;color:#2b2f8f;font-size:1.25rem}
+  h3{margin:0 0 12px;color:#5a4a78;font-size:1.1rem}
+
+  .plataforma{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:18px 22px;margin-bottom:24px}
+  .plataforma .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:12px}
+  .plataforma .dato{text-align:center;border-radius:16px;padding:12px;background:#f5eefb}
+  .plataforma .num{font-size:1.9rem;font-weight:700;color:#5a4a78;line-height:1.1}
+  .plataforma .txt{font-size:.85rem}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .filtro{padding:9px 16px;border:2px solid #e3d3ee;border-radius:14px;background:#fff;color:#4a3f5c;font:inherit;cursor:pointer}
+  .filtro:hover{background:#f5eefb}
+  .filtro[aria-pressed="true"]{background:#e6d9f2;font-weight:700}
+
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+  .tarjeta{border:2px solid #e3d3ee;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px}
+  .tarjeta .etiqueta{font-size:.85rem;color:#5a4a78}
+  .tarjeta .numero{font-size:2.4rem;font-weight:700;color:#5a4a78;line-height:1.1}
+  .tarjeta .texto{line-height:1.5}
+  .tarjeta .fuente{margin-top:auto;font-size:.82rem}
+  .tarjeta .fuente a{color:#2b2f8f}
+  .c-mundo{background:#dbeaf8}.c-latam{background:#fcebd6}.c-mexico{background:#fde0e2}
+
+  .nota{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:18px 22px;margin-top:26px;line-height:1.55}
+  .btn{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:14px;background:#c9b6ea;color:#3b2f57;font-weight:700;text-decoration:none}
+  .btn:hover{background:#bba6e2}
+
+  a:focus-visible,button:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>🔢 Datos y cifras</h1>
+    <h2>Lo que dicen las fuentes oficiales</h2>
+
+    <section class="plataforma" aria-labelledby="tituloPlataforma">
+      <h3 id="tituloPlataforma">📌 Tu plataforma en números</h3>
+      <div class="fila">
+        <div class="dato"><div class="num" id="pUsuarios">0</div><div class="txt">usuarios registrados</div></div>
+        <div class="dato"><div class="num" id="pHoy">0</div><div class="txt">registros hoy</div></div>
+        <div class="dato"><div class="num" id="pVisitas">0</div><div class="txt">visitas registradas</div></div>
+      </div>
+      <a href="estadistica.html">📊 Ver estadísticas completas</a>
+    </section>
+
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por región"></div>
+    <div class="tarjetas" id="tarjetas"></div>
+
+    <section class="nota">
+      <strong>Importante:</strong> estas cifras son estimaciones y cambian cada año. Detrás de cada número hay personas reales, por eso la información sirve para entender y prevenir, no para juzgar.
+      <br>Datos consultados en octubre de 2026.
+      <br><a class="btn" href="estadistica.html">📊 Ver estadísticas</a>
+    </section>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Solo entran administradores (y se dibuja el menú)
+  const sesion = TP.entrar({ admin: true });
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // 2. Números de la plataforma (con datos reales de este navegador)
+  function leer(clave, porDefecto) {
+    try { return JSON.parse(localStorage.getItem(clave)) || porDefecto; } catch (e) { return porDefecto; }
+  }
+  const cuentas = leer("tp_usuarios", []).filter(function (u) { return u.rol === "usuario"; });
+  const hoy = new Date().toDateString();
+  document.getElementById("pUsuarios").textContent = cuentas.length;
+  document.getElementById("pHoy").textContent = cuentas.filter(function (u) { return new Date(u.fecha).toDateString() === hoy; }).length;
+  document.getElementById("pVisitas").textContent = Object.values(leer("tp_visitas_dia", {})).reduce(function (a, b) { return a + b; }, 0);
+
+  // 3. Los datos. Para agregar uno, copia un bloque. "region" puede ser: mundo, latam o mexico.
+  const DATOS = [
+    { region: "mundo", numero: "41.3",
+      texto: "nacimientos por cada 1,000 adolescentes de 15 a 19 años en el mundo en 2023. En el año 2000 eran 64.5.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/" },
+    { region: "mundo", numero: "21 millones",
+      texto: "de chicas de 15 a 19 años se embarazan cada año en regiones en desarrollo, y unos 12 millones dan a luz.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/" },
+    { region: "mundo", numero: "Más riesgo",
+      texto: "El embarazo en la adolescencia es más frecuente entre quienes tienen menos educación o menos recursos, y el matrimonio infantil y el abuso sexual aumentan el riesgo.",
+      fuente: "OMS (2024)", enlace: "https://www.who.int/mediacentre/factsheets/fs364/es/" },
+    { region: "latam", numero: "51.4",
+      texto: "nacimientos por cada 1,000 adolescentes en América Latina y el Caribe, una de las cifras más altas del mundo.",
+      fuente: "OMS, según El Caribe", enlace: "https://www.elcaribe.com.do/panorama/pais/one-reporta-1639-embarazos-en-ninas-de-12-a-15-anos-durante-2025/" },
+    { region: "mexico", numero: "45.2",
+      texto: "nacimientos por cada 1,000 mujeres de 15 a 19 años en México en 2023.",
+      fuente: "INEGI, ENADID 2023, según UnoTV", enlace: "https://www.unotv.com/nacional/9-de-cada-100-adolescentes-ya-son-madres-en-comunidades-indigenas-inegi/" },
+    { region: "mexico", numero: "90.3",
+      texto: "nacimientos por cada 1,000 adolescentes que hablan una lengua indígena: el doble que el promedio nacional.",
+      fuente: "INEGI, ENADID 2023, según UnoTV", enlace: "https://www.unotv.com/nacional/9-de-cada-100-adolescentes-ya-son-madres-en-comunidades-indigenas-inegi/" },
+    { region: "mexico", numero: "13%",
+      texto: "de los nacimientos registrados en México en 2023 fueron de madres de 15 a 19 años, y 0.4% de niñas de 10 a 14 años.",
+      fuente: "INEGI, según Expansión", enlace: "https://politica.expansion.mx/mexico/2024/11/07/mas-de-100-000-nacimientos-fueron-de-madres-ninas-y-adolescentes-en-2023" },
+    { region: "mexico", numero: "21 al día",
+      texto: "niñas menores de 15 años se convirtieron en madres cada día en México durante 2024.",
+      fuente: "UnoTV", enlace: "https://www.unotv.com/nacional/embarazos-adolescentes-mexico-ninas-edades/" },
+    { region: "mexico", numero: "Meta 2030",
+      texto: "La estrategia nacional ENAPEA busca reducir a la mitad la tasa de fecundidad de adolescentes de 15 a 19 años y llegar a cero nacimientos en niñas de 10 a 14 años.",
+      fuente: "Expansión", enlace: "https://politica.expansion.mx/mexico/2024/11/07/mas-de-100-000-nacimientos-fueron-de-madres-ninas-y-adolescentes-en-2023" }
+  ];
+
+  const REGIONES = [
+    { id: "todos", nombre: "Todos" },
+    { id: "mundo", nombre: "🌍 Mundo" },
+    { id: "latam", nombre: "🌎 América Latina" },
+    { id: "mexico", nombre: "🇲🇽 México" }
+  ];
+  const ETIQUETA = { mundo: "Mundo", latam: "América Latina", mexico: "México" };
+
+  const zonaTarjetas = document.getElementById("tarjetas");
+  const zonaFiltros = document.getElementById("filtros");
+
+  // 4. Dibujar las tarjetas de la región elegida
+  function dibujar(region) {
+    zonaTarjetas.replaceChildren();
+    DATOS.filter(function (d) { return region === "todos" || d.region === region; }).forEach(function (d) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "tarjeta c-" + d.region;
+
+      const etiqueta = document.createElement("div");
+      etiqueta.className = "etiqueta";
+      etiqueta.textContent = ETIQUETA[d.region];
+
+      const numero = document.createElement("div");
+      numero.className = "numero";
+      numero.textContent = d.numero;
+
+      const texto = document.createElement("div");
+      texto.className = "texto";
+      texto.textContent = d.texto;
+
+      const fuente = document.createElement("div");
+      fuente.className = "fuente";
+      fuente.append("Fuente: ");
+      const enlace = document.createElement("a");
+      enlace.href = d.enlace;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = d.fuente;
+      fuente.append(enlace);
+
+      tarjeta.append(etiqueta, numero, texto, fuente);
+      zonaTarjetas.append(tarjeta);
+    });
+  }
+
+  // 5. Botones de filtro
+  REGIONES.forEach(function (r) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "filtro";
+    boton.textContent = r.nombre;
+    boton.setAttribute("aria-pressed", r.id === "todos" ? "true" : "false");
+    boton.addEventListener("click", function () {
+      zonaFiltros.querySelectorAll(".filtro").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      boton.setAttribute("aria-pressed", "true");
+      dibujar(r.id);
+    });
+    zonaFiltros.append(boton);
+  });
+
+  dibujar("todos");
+</script>
+</body>
+</html>

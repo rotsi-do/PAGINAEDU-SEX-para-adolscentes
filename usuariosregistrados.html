@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuarios registrados</title>
+<style>
+  body{margin:0;display:flex;min-height:100vh;background:#fff1f6;font-family:"Segoe UI",system-ui,sans-serif;color:#4a3f5c}
+  aside{width:260px;flex-shrink:0;background:#fff;border-right:2px solid #e3d3ee;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .quien{font-size:.85rem;margin:0 0 12px 10px;color:#5a4a78}
+  aside a{padding:12px 14px;border-radius:14px;color:#4a3f5c;text-decoration:none}
+  aside a:hover{background:#f5eefb}
+  aside a.activo{background:#e6d9f2;font-weight:700}
+  main{flex:1;padding:32px 40px;min-width:0}
+  h1{margin:0 0 6px;color:#5a4a78;font-size:2rem}
+  h2{margin:0 0 20px;color:#2b2f8f;font-size:1.25rem}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:24px}
+  .tarjeta{border:2px solid #e3d3ee;border-radius:22px;padding:22px;text-align:center}
+  .tarjeta .num{font-size:2.6rem;font-weight:700;color:#5a4a78}
+  .rosa{background:#fde0e2}.azul{background:#dbeaf8}.lav{background:#e6d9f2}
+  .caja{background:#fff;border:2px solid #e3d3ee;border-radius:22px;padding:20px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #e3d3ee}
+  th{color:#5a4a78}
+  .btn-eliminar{padding:6px 12px;border:0;border-radius:12px;background:#fde0e2;color:#4a3f5c;font:inherit;font-size:.85rem;cursor:pointer}
+  .btn-eliminar:hover{background:#f9c9ce}
+  a:focus-visible,button:focus-visible{outline:3px solid #9b8bd4;outline-offset:2px}
+  @media (max-width:760px){body{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:2px solid #e3d3ee}.quien{width:100%;margin:0}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+  <aside id="menu"></aside>
+
+  <main>
+    <h1>📋 Usuarios registrados</h1>
+    <h2>Quién se ha unido a la plataforma</h2>
+
+    <div class="tarjetas">
+      <div class="tarjeta rosa"><div class="num" id="nUsuarios">0</div>usuarios</div>
+      <div class="tarjeta azul"><div class="num" id="nAdmins">0</div>administradores</div>
+      <div class="tarjeta lav"><div class="num" id="nTotal">0</div>cuentas en total</div>
+    </div>
+
+    <div class="caja">
+      <table>
+        <thead>
+          <tr><th>Usuario</th><th>Rol</th><th>Fecha de registro</th><th>Acción</th></tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+<script src="../comun.js"></script>
+<script>
+  // 1. Solo entran administradores (y se dibuja el menú)
+  const sesion = TP.entrar({ admin: true });
+  if (!sesion) throw 0;
+  TP.menu();
+
+  // 2. Dibujar los contadores y la tabla
+  function dibujar() {
+    const lista = JSON.parse(localStorage.getItem("tp_usuarios")) || [];
+    const usuarios = lista.filter(function (u) { return u.rol === "usuario"; }).length;
+
+    document.getElementById("nUsuarios").textContent = usuarios;
+    document.getElementById("nAdmins").textContent = lista.length - usuarios;
+    document.getElementById("nTotal").textContent = lista.length;
+
+    const tabla = document.getElementById("tabla");
+    tabla.replaceChildren();   // vaciar la tabla antes de volver a llenarla
+
+    lista.forEach(function (u) {
+      const fila = document.createElement("tr");
+
+      const celdaUsuario = document.createElement("td");
+      celdaUsuario.textContent = u.usuario;
+
+      const celdaRol = document.createElement("td");
+      celdaRol.textContent = u.rol;
+
+      const celdaFecha = document.createElement("td");
+      celdaFecha.textContent = new Date(u.fecha).toLocaleDateString("es-MX");
+
+      const celdaAccion = document.createElement("td");
+      if (u.usuario === sesion.usuario) {
+        celdaAccion.textContent = "—";   // no puedes eliminarte a ti mismo
+      } else {
+        const boton = document.createElement("button");
+        boton.className = "btn-eliminar";
+        boton.textContent = "Eliminar";
+        boton.addEventListener("click", function () { eliminar(u.usuario); });
+        celdaAccion.append(boton);
+      }
+
+      fila.append(celdaUsuario, celdaRol, celdaFecha, celdaAccion);
+      tabla.append(fila);
+    });
+  }
+
+  // 3. Eliminar una cuenta
+  function eliminar(nombre) {
+    if (!confirm("¿Eliminar la cuenta de " + nombre + "?")) return;
+    let lista = JSON.parse(localStorage.getItem("tp_usuarios")) || [];
+    lista = lista.filter(function (u) { return u.usuario !== nombre; });
+    localStorage.setItem("tp_usuarios", JSON.stringify(lista));
+    dibujar();   // volver a dibujar con la lista nueva
+  }
+
+  dibujar();
+</script>
+</body>
+</html>
